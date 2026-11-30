@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New STAAR Question Types Practice | Science with Mrs. Lennon</title>
+<style>
+:root{
+  --navy:#16233F; --ink:#1E2433; --muted:#5D6678; --line:#DDE2EA; --bg:#F3F5F9;
+  --teal:#13A89E; --teal-d:#0C7F77; --yellow:#FFC93C; --coral:#FF6B5B;
+  --good:#1E9E5A; --good-bg:#E6F6EC; --bad:#D64545; --bad-bg:#FCEAEA;
+  --accent:#13A89E;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",Inter,Roboto,system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.5}
+button{font-family:inherit}
+.topbar{background:var(--navy);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:14px;border-bottom:5px solid var(--yellow)}
+.brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--yellow);font-weight:700}
+.apptitle{font-size:20px;font-weight:800}
+.spacer{flex:1}
+.progress{font-size:14px;color:#C9D2E3;font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:24px}
+.screen{display:none}
+.screen.on{display:block}
+.card{background:#fff;border-radius:16px;box-shadow:0 2px 0 rgba(22,35,63,.06),0 8px 24px rgba(22,35,63,.06);padding:24px}
+
+/* START */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:start}
+.hero h1{font-size:34px;line-height:1.15;margin:0 0 6px;color:var(--navy)}
+.hero .sub{color:var(--muted);margin:0 0 18px;font-weight:600}
+label.f{display:block;font-weight:700;font-size:14px;color:var(--navy);margin:14px 0 6px}
+input.txt{width:100%;font-size:18px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;font-family:inherit}
+input.txt:focus{outline:none;border-color:var(--teal)}
+.picklist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.pick{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:14.5px;background:#fff}
+.pick input{width:18px;height:18px;flex:0 0 18px;accent-color:var(--teal)}
+.pick .tk{font-weight:800;color:var(--navy);min-width:48px}
+.pick.sel{border-color:var(--teal);background:#EFFAF8}
+.minirow{display:flex;gap:12px;font-size:14px;margin-top:8px}
+.linkbtn{background:none;border:none;color:var(--teal-d);font-weight:700;cursor:pointer;padding:0;font-size:14px;text-decoration:underline}
+.btn{background:var(--teal);color:#fff;border:none;border-radius:12px;padding:14px 26px;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 var(--teal-d);transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--teal-d)}
+.btn.coral{background:var(--coral);box-shadow:0 4px 0 #D24B3C}
+.btn.navy{background:var(--navy);box-shadow:0 4px 0 #0A1226}
+.err{color:var(--bad);font-weight:700;font-size:15px;min-height:22px;margin-top:10px}
+.guide h2{margin:0 0 12px;font-size:20px;color:var(--navy)}
+.gcard{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.gcard:first-of-type{border-top:none}
+.gicon{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;font-weight:800;color:#fff}
+.gcard b{display:block;color:var(--navy)}
+.gcard span{font-size:14.5px;color:var(--muted)}
+
+/* CLUSTER */
+.chead{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.tekpill{background:var(--accent);color:#fff;font-weight:800;border-radius:999px;padding:6px 14px;font-size:14px;letter-spacing:.04em}
+.chead h2{margin:0;font-size:26px;color:var(--navy)}
+.chead .topic{color:var(--muted);font-weight:600;font-size:15px}
+.clusterbanner{background:#fff;border-left:6px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:14.5px;color:var(--muted);margin-bottom:16px}
+.clusterbanner b{color:var(--navy)}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;align-items:start}
+.stim{position:sticky;top:16px;border-top:6px solid var(--accent)}
+.stim h3{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.stim p{margin:0 0 12px}
+.stim ul{margin:0 0 12px;padding-left:20px}
+table.data{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:15.5px}
+table.data th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px;font-size:14px}
+table.data td{border:1px solid var(--line);padding:7px 10px}
+table.data tr:nth-child(even) td{background:#F7F9FC}
+.note{font-size:14px;color:var(--muted);background:#FFF8E1;border-radius:8px;padding:8px 10px;border-left:4px solid var(--yellow)}
+.eq{text-align:center;font-size:20px;font-weight:700;background:#F3F5F9;border-radius:10px;padding:10px}
+.q{margin-bottom:18px;position:relative}
+.qtop{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.qnum{background:var(--navy);color:#fff;font-weight:800;border-radius:8px;width:34px;height:34px;display:grid;place-items:center}
+.qtype{font-size:12.5px;font-weight:800;letter-spacing:.08em;border-radius:6px;padding:4px 9px;color:#fff}
+.qpts{margin-left:auto;font-size:13px;color:var(--muted);font-weight:700}
+.tip{font-size:13.5px;color:var(--muted);background:#F3F5F9;border-radius:8px;padding:6px 10px;margin-bottom:10px}
+.tip b{color:var(--navy)}
+.stem{font-weight:600;margin-bottom:10px}
+.sentence{font-size:18px;line-height:2.3}
+select.dd{font-size:16px;font-family:inherit;padding:5px 8px;border:2px solid var(--navy);border-radius:8px;background:#fff;max-width:100%;cursor:pointer}
+select.dd.ok{border-color:var(--good);background:var(--good-bg)}
+select.dd.no{border-color:var(--bad);background:var(--bad-bg)}
+table.grid{border-collapse:collapse;width:100%;font-size:15px}
+table.grid th{background:#EEF1F6;color:var(--navy);padding:8px 6px;font-size:13px;text-align:center;border:1px solid var(--line)}
+table.grid th:first-child{text-align:left}
+table.grid td{border:1px solid var(--line);padding:8px;text-align:center}
+table.grid td:first-child{text-align:left}
+table.grid input{width:22px;height:22px;accent-color:var(--navy);cursor:pointer}
+table.grid td.ok{background:var(--good-bg)}
+table.grid td.no{background:var(--bad-bg)}
+table.grid td.key{box-shadow:inset 0 0 0 3px var(--good)}
+.opt{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff}
+.opt input{width:20px;height:20px;margin-top:2px;accent-color:var(--navy);flex:0 0 auto}
+.opt.sel{border-color:var(--navy);background:#F4F6FB}
+.opt.ok{border-color:var(--good);background:var(--good-bg)}
+.opt.no{border-color:var(--bad);background:var(--bad-bg)}
+.opt.key{border-color:var(--good);border-style:dashed}
+.opt .let{font-weight:800;color:var(--navy);min-width:20px}
+textarea.scr{width:100%;min-height:150px;font-size:16px;font-family:inherit;padding:12px;border:2px solid var(--line);border-radius:10px;resize:vertical}
+textarea.scr:focus{outline:none;border-color:var(--navy)}
+.count{font-size:13px;color:var(--muted);text-align:right}
+.fb{display:none;margin-top:12px;border-radius:10px;padding:10px 12px;font-size:15px}
+.fb.show{display:block}
+.fb.ok{background:var(--good-bg);border-left:5px solid var(--good)}
+.fb.part{background:#FFF6DB;border-left:5px solid #E0A800}
+.fb.no{background:var(--bad-bg);border-left:5px solid var(--bad)}
+.fb.scr{background:#EEF3FF;border-left:5px solid #3C64C8}
+.fb .h{font-weight:800;margin-bottom:4px}
+.fb ul{margin:6px 0 0;padding-left:20px;font-size:14px}
+.actions{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:8px}
+.score-chip{font-weight:800;color:var(--navy);background:#fff;border-radius:999px;padding:8px 14px;border:2px solid var(--line);display:none}
+
+/* END */
+.cert{max-width:900px;margin:0 auto;border-top:10px solid var(--yellow)}
+.cert h1{margin:0;color:var(--navy);font-size:30px}
+.wholine{display:flex;gap:24px;flex-wrap:wrap;margin:14px 0 18px;font-size:17px}
+.wholine div{background:#F3F5F9;border-radius:10px;padding:10px 16px}
+.wholine b{color:var(--navy)}
+.bigscore{display:flex;align-items:center;gap:20px;margin-bottom:16px}
+.ring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:900;color:var(--navy)}
+.bigscore .lbl{font-size:15px;color:var(--muted)}
+.bigscore .pts{font-size:24px;font-weight:800;color:var(--navy)}
+table.res{border-collapse:collapse;width:100%;font-size:15px;margin-bottom:16px}
+table.res th{background:var(--navy);color:#fff;padding:7px 10px;text-align:left;font-size:13.5px}
+table.res td{border-bottom:1px solid var(--line);padding:6px 10px}
+.bar{height:10px;background:#E7EBF2;border-radius:6px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:var(--teal)}
+.scrlist .s{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14.5px}
+.scrlist .s b{color:var(--navy)}
+.shot{background:var(--yellow);color:var(--navy);font-weight:800;border-radius:10px;padding:12px 16px;text-align:center;margin:14px 0}
+
+@media (max-width:860px){
+  .hero,.split{grid-template-columns:1fr}
+  .stim{position:static}
+  .picklist{grid-template-columns:1fr}
+  .wrap{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <div class="brand">Science with Mrs. Lennon</div>
+    <div class="apptitle">New STAAR Question Types Practice</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="progress" id="prog"></div>
+</div>
+
+<div class="wrap">
+  <!-- START -->
+  <section class="screen on" id="s-start">
+    <div class="hero">
+      <div class="card">
+        <h1>Crack the New Question Types</h1>
+        <p class="sub">8th Grade Science • Readiness TEKS Clusters</p>
+        <p style="margin:0 0 6px">Each <b>cluster</b> gives you one scenario and several questions about it, the same way the STAAR does. Read the scenario first, then answer every question before you check.</p>
+        <label class="f" for="nm">Your first and last name</label>
+        <input class="txt" id="nm" autocomplete="off" placeholder="Type your name">
+        <label class="f">Clusters to complete <span style="font-weight:600;color:var(--muted)">(your teacher may tell you which ones)</span></label>
+        <div class="picklist" id="picks"></div>
+        <div class="minirow"><button class="linkbtn" id="all">Select all</button><button class="linkbtn" id="none">Clear all</button></div>
+        <div class="err" id="starterr"></div>
+        <button class="btn" id="go">Start Practice →</button>
+      </div>
+      <div class="card guide">
+        <h2>Question Type Guide</h2>
+        <div class="gcard"><div class="gicon" style="background:#2D6CDF">▾</div><div><b>Inline Choice</b><span>A sentence with drop-down menus. Read the WHOLE sentence first, then pick the choice that makes each part true.</span></div></div>
+        <div class="gcard"><div class="gicon" style="background:#7B4FD6">▦</div><div><b>Match Table Grid</b><span>A table where you choose one box in each row. Decide row by row, and use the scenario for each one.</span></div></div>
+        <div class="gcard"><div class="gicon" style="background:#E4572E">☑</div><div><b>Multiselect</b><span>Choose the exact number of answers asked for. Every choice you pick has to be correct.</span></div></div>
+        <div class="gcard"><div class="gicon" style="background:#1B998B">✎</div><div><b>Short Constructed Response</b><span>Type your own answer. Answer every part of the question and use data from the scenario.</span></div></div>
+        <div class="gcard"><div class="gicon" style="background:#16233F">◉</div><div><b>Multiple Choice</b><span>One correct answer. Get rid of the choices you know are wrong first.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLUSTER -->
+  <section class="screen" id="s-cluster">
+    <div class="chead">
+      <span class="tekpill" id="c-teks"></span>
+      <div><h2 id="c-title"></h2><div class="topic" id="c-topic"></div></div>
+    </div>
+    <div class="clusterbanner"><b>Cluster:</b> Questions <span id="c-range"></span> are all about the scenario on the left.</div>
+    <div class="split">
+      <div class="card stim"><h3>Scenario</h3><div id="c-scn"></div></div>
+      <div>
+        <div id="c-qs"></div>
+        <div class="err" id="cerr" style="text-align:right"></div>
+        <div class="actions">
+          <span class="score-chip" id="chip"></span>
+          <button class="btn" id="check">Check My Answers</button>
+          <button class="btn coral" id="next" style="display:none">Next Cluster →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section class="screen" id="s-end">
+    <div class="card cert">
+      <div class="brand" style="color:var(--teal-d)">Science with Mrs. Lennon • New STAAR Question Types</div>
+      <h1>Practice Complete! 🎉</h1>
+      <div class="wholine">
+        <div><b>Name:</b> <span id="e-name"></span></div>
+        <div><b>Date:</b> <span id="e-date"></span></div>
+        <div><b>Clusters:</b> <span id="e-count"></span></div>
+      </div>
+      <div class="bigscore">
+        <div class="ring" id="e-ring"></div>
+        <div><div class="lbl">Auto-scored points</div><div class="pts" id="e-pts"></div><div class="lbl" id="e-scrnote"></div></div>
+      </div>
+      <table class="res"><thead><tr><th>TEKS</th><th>Topic</th><th>Points</th><th style="width:28%">Mastery</th></tr></thead><tbody id="e-rows"></tbody></table>
+      <div id="e-scrwrap"><h3 style="color:var(--navy);margin:6px 0 8px">My Written Responses <span style="font-weight:600;font-size:14px;color:var(--muted)">(teacher scores, 0–2 points each)</span></h3><div class="scrlist" id="e-scr"></div></div>
+      <div class="shot">📸 Take a screenshot of this screen and upload it to Google Classroom.</div>
+      <div style="text-align:center"><button class="btn navy" id="again">Start Over</button></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const DATA = {"title": "New STAAR Question Types Practice", "subtitle": "8th Grade Science • Readiness TEKS Clusters", "clusters": [{"id": "c1", "teks": "7.6B", "topic": "Atoms in Chemical Formulas", "title": "The Science Fair Volcano", "color": "#E4572E", "scenario": "<p>Jordan builds a model volcano for the science fair. The volcano erupts when baking soda reacts with vinegar. Jordan uses the periodic table to make a list of the substances involved.</p><table class='data'><tr><th>Substance</th><th>Chemical Formula</th></tr><tr><td>Baking soda</td><td>NaHCO₃</td></tr><tr><td>Acetic acid (in vinegar)</td><td>CH₃COOH</td></tr><tr><td>Water</td><td>H₂O</td></tr><tr><td>Carbon dioxide</td><td>CO₂</td></tr><tr><td>Sodium acetate</td><td>NaC₂H₃O₂</td></tr></table><p class='note'>Periodic table symbols: Na = sodium, H = hydrogen, C = carbon, O = oxygen</p>", "items": [{"type": "inline", "stem": "Select the correct answer from each drop-down menu to complete the sentence.", "text": "One unit of baking soda, NaHCO₃, contains {0} atoms in all, made up of {1} different elements.", "blanks": [{"options": ["3", "4", "6", "7"], "answer": 2}, {"options": ["3", "4", "5", "6"], "answer": 1}], "rationale": "NaHCO₃ has 1 Na + 1 H + 1 C + 3 O = 6 atoms. The elements are sodium, hydrogen, carbon and oxygen, so there are 4 different elements. The small 3 belongs only to the O in front of it."}, {"type": "grid", "stem": "How many oxygen atoms are in one molecule or unit of each substance? Select ONE box in each row.", "cols": ["1 oxygen atom", "2 oxygen atoms", "3 oxygen atoms"], "rows": [{"label": "Water, H₂O", "answer": 0}, {"label": "Carbon dioxide, CO₂", "answer": 1}, {"label": "Baking soda, NaHCO₃", "answer": 2}, {"label": "Acetic acid, CH₃COOH", "answer": 1}], "rationale": "H₂O has 1 O. CO₂ has 2 O. NaHCO₃ has 3 O. CH₃COOH has one O in “CO” and one O in “OH”, so it has 2 O. Count every O in the formula, not just the first one."}, {"type": "multi", "stem": "Which TWO substances are made of exactly THREE different elements?", "select": 2, "options": ["CH₃COOH", "NaHCO₃", "H₂O", "CO₂", "NaC₂H₃O₂", "C₆H₁₂O₆"], "answers": [0, 5], "rationale": "CH₃COOH and C₆H₁₂O₆ each contain only carbon, hydrogen and oxygen (3 elements). H₂O and CO₂ have only 2 elements. NaHCO₃ and NaC₂H₃O₂ have 4 elements because they also contain sodium."}]}, {"id": "c2", "teks": "8.6E", "topic": "Conservation of Mass", "title": "Open Cup vs. Sealed Bag", "color": "#7B4FD6", "scenario": "<p>A class mixes baking soda and vinegar two different ways. They measure the total mass of everything before and after the reaction. Bubbles of carbon dioxide gas form both times.</p><table class='data'><tr><th>Trial</th><th>Total Mass Before</th><th>Total Mass After</th></tr><tr><td>1: Open cup</td><td>250.0 g</td><td>247.8 g</td></tr><tr><td>2: Sealed zip-top bag</td><td>262.0 g</td><td>262.0 g</td></tr></table><p>The class also studies the balanced equation for photosynthesis:</p><p class='eq'>6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</p>", "items": [{"type": "inline", "stem": "Select the correct answer from each drop-down menu to complete the sentence.", "text": "In the open cup, the measured mass {0} because {1}.", "blanks": [{"options": ["increased", "stayed the same", "decreased"], "answer": 2}, {"options": ["atoms were destroyed during the reaction", "new atoms were created during the reaction", "carbon dioxide gas escaped into the air"], "answer": 2}], "rationale": "The open-cup mass went from 250.0 g to 247.8 g, so it decreased. No atoms were destroyed. The carbon dioxide gas left the cup and was not weighed. Atoms are never created or destroyed in a chemical reaction."}, {"type": "grid", "stem": "Use the photosynthesis equation. How many atoms of each element are on EACH side of the equation? Select ONE box in each row.", "cols": ["6 atoms", "12 atoms", "18 atoms"], "rows": [{"label": "Carbon (C)", "answer": 0}, {"label": "Hydrogen (H)", "answer": 1}, {"label": "Oxygen (O)", "answer": 2}], "rationale": "Reactants: 6CO₂ = 6 C and 12 O, and 6H₂O = 12 H and 6 O, for a total of 6 C, 12 H and 18 O. Products: C₆H₁₂O₆ = 6 C, 12 H and 6 O, and 6O₂ = 12 O, for a total of 6 C, 12 H and 18 O. Both sides match, so mass is conserved."}, {"type": "scr", "stem": "Explain why the total mass in Trial 2 (the sealed bag) did NOT change. Use the idea of atoms in your answer.", "sample": "The bag was sealed, so the carbon dioxide gas that formed could not escape. During a chemical reaction, atoms are rearranged into new substances, but they are not created or destroyed. All the same atoms stayed inside the bag, so the total mass stayed at 262.0 g.", "rubric": ["2 points: Says the sealed bag kept the gas from escaping AND that atoms are only rearranged (not created or destroyed).", "1 point: Gives only one of the two ideas, or explains it only partly.", "0 points: Incorrect, or doesn't answer the question."]}]}, {"id": "c3", "teks": "8.7A", "topic": "Net Force & Newton’s Second Law", "title": "Robotics Club Cart Test", "color": "#1B998B", "scenario": "<p>The robotics club tests three carts on a flat floor. The table shows the mass of each cart and the forces acting on it.</p><table class='data'><tr><th>Cart</th><th>Mass</th><th>Applied Force</th><th>Friction</th></tr><tr><td>A</td><td>2 kg</td><td>10 N right</td><td>2 N left</td></tr><tr><td>B</td><td>4 kg</td><td>20 N right</td><td>4 N left</td></tr><tr><td>C</td><td>2 kg</td><td>6 N right</td><td>6 N left</td></tr></table><p class='note'>Reference: Force = mass × acceleration (F = ma)</p>", "items": [{"type": "inline", "stem": "Select the correct answer from each drop-down menu to complete the sentence.", "text": "Cart A has a net force of {0} to the right, so its acceleration is {1}.", "blanks": [{"options": ["8 N", "10 N", "12 N"], "answer": 0}, {"options": ["4 m/s²", "5 m/s²", "16 m/s²"], "answer": 0}], "rationale": "The forces point in opposite directions, so subtract them: 10 N − 2 N = 8 N to the right. Then a = F ÷ m = 8 N ÷ 2 kg = 4 m/s²."}, {"type": "grid", "stem": "What is the acceleration of each cart? Select ONE box in each row.", "cols": ["0 m/s²", "4 m/s²", "8 m/s²"], "rows": [{"label": "Cart A", "answer": 1}, {"label": "Cart B", "answer": 1}, {"label": "Cart C", "answer": 0}], "rationale": "Cart A: (10 − 2) ÷ 2 = 4 m/s². Cart B: (20 − 4) ÷ 4 = 4 m/s². Cart C: 6 N − 6 N = 0 N, so the forces are balanced and the acceleration is 0 m/s²."}, {"type": "scr", "stem": "Cart B has twice the mass of Cart A, but both carts have the same acceleration. Explain why. Use the net force on each cart in your answer.", "sample": "Cart B’s net force is 20 N − 4 N = 16 N, and Cart A’s net force is 10 N − 2 N = 8 N. Cart B has twice the net force and twice the mass. Acceleration equals net force divided by mass, so 8 ÷ 2 = 4 m/s² and 16 ÷ 4 = 4 m/s². The extra force makes up for the extra mass.", "rubric": ["2 points: Finds or compares BOTH net forces (8 N and 16 N) AND explains that doubling both force and mass gives the same acceleration (a = F/m).", "1 point: Gives correct net forces OR a correct F = ma explanation, but not both.", "0 points: Incorrect, or doesn't answer the question."]}]}, {"id": "c4", "teks": "8.7B", "topic": "Newton’s Three Laws in Systems", "title": "Launch Day", "color": "#2D6CDF", "scenario": "<p>A rocket sits on its launch pad. When the engines fire, they push hot exhaust gases down toward the ground, and the rocket lifts off. While the rocket climbs, the astronauts feel pressed back into their seats. As the rocket burns fuel, its mass gets smaller, even though the engines keep pushing with the same force.</p><p>After the mission, an astronaut drives home. The car stops suddenly at a red light, and the astronaut’s seat belt holds her in place.</p>", "items": [{"type": "inline", "stem": "Select the correct answer from each drop-down menu to complete the sentence.", "text": "When the engines push the exhaust gases downward, the gases push the rocket {0} with a force that is {1} the force on the gases.", "blanks": [{"options": ["sideways", "upward", "downward"], "answer": 1}, {"options": ["larger than", "equal in size to", "smaller than"], "answer": 1}], "rationale": "Newton’s third law says forces come in action–reaction pairs. The pair is equal in size and opposite in direction. The engines push the gases down, so the gases push the rocket up with the same amount of force."}, {"type": "grid", "stem": "Which of Newton’s laws BEST explains each event? Select ONE box in each row.", "cols": ["First law (inertia)", "Second law (F = ma)", "Third law (action–reaction)"], "rows": [{"label": "The rocket stays still on the pad until the engines fire.", "answer": 0}, {"label": "As fuel burns, the rocket’s mass decreases and its acceleration increases.", "answer": 1}, {"label": "The exhaust is pushed down, and the rocket is pushed up.", "answer": 2}, {"label": "The astronauts’ bodies press back into their seats as the rocket speeds up.", "answer": 0}], "rationale": "An object at rest stays at rest until an unbalanced force acts on it (1st law). With the same force and less mass, acceleration increases (2nd law). Action and reaction forces come in pairs (3rd law). The astronauts’ bodies resist the change in motion because of inertia (1st law)."}, {"type": "multi", "stem": "The car stops suddenly. Which TWO statements correctly describe what happens to the astronaut wearing a seat belt?", "select": 2, "options": ["Because of inertia, her body keeps moving forward until the seat belt pushes on her.", "Her body is pushed forward by a force from the windshield.", "The seat belt puts an unbalanced force on her that slows her down.", "The seat belt makes her mass smaller so she stops more easily.", "Her body stops at the same moment as the car without any force acting on it."], "answers": [0, 2], "rationale": "Moving objects keep moving unless a force acts on them (1st law). The seat belt supplies the unbalanced force that makes her slow down, which is negative acceleration (2nd law). The windshield doesn’t push her forward, and a seat belt can’t change her mass."}]}, {"id": "c5", "teks": "8.9A", "topic": "Star Life Cycle & H-R Diagram", "title": "Observatory Star Report", "color": "#3A3E8C", "scenario": "<p>Astronomers record data about four stars. On a Hertzsprung-Russell (H-R) diagram, temperature runs from <b>hottest on the left</b> to coolest on the right. Luminosity runs from dimmest at the bottom to brightest at the top.</p><table class='data'><tr><th>Star</th><th>Surface Temperature</th><th>Luminosity (Sun = 1)</th></tr><tr><td>W</td><td>3,000 K</td><td>0.01</td></tr><tr><td>X</td><td>5,800 K</td><td>1</td></tr><tr><td>Y</td><td>3,500 K</td><td>100,000</td></tr><tr><td>Z</td><td>10,000 K</td><td>0.001</td></tr></table><p class='note'>Star X has the same mass as the Sun.</p>", "items": [{"type": "inline", "stem": "Select the correct answer from each drop-down menu to complete the sentence.", "text": "Star Z is {0} than the Sun but much dimmer, so it is classified as a {1}.", "blanks": [{"options": ["cooler", "hotter"], "answer": 1}, {"options": ["red supergiant", "main sequence star", "white dwarf"], "answer": 2}], "rationale": "Star Z is 10,000 K, which is hotter than the Sun’s 5,800 K. Its luminosity is only 0.001. Stars that are hot but very dim sit in the lower left of the H-R diagram, which is where white dwarfs are."}, {"type": "grid", "stem": "Classify each star using the H-R diagram. Select ONE box in each row.", "cols": ["Main sequence", "Giant or supergiant", "White dwarf"], "rows": [{"label": "Star W", "answer": 0}, {"label": "Star X", "answer": 0}, {"label": "Star Y", "answer": 1}, {"label": "Star Z", "answer": 2}], "rationale": "W is a cool, dim red dwarf, so it is on the lower right of the main sequence. X is like the Sun, which is a main sequence star. Y is cool but extremely bright, so it is in the upper right with the supergiants. Z is hot and dim, so it is a white dwarf in the lower left."}, {"type": "mc", "stem": "Which sequence shows the future life cycle of Star X?", "options": ["Main sequence → supernova → neutron star → red giant", "Main sequence → red supergiant → supernova → black hole", "Nebula → white dwarf → red giant → main sequence", "Main sequence → red giant → planetary nebula → white dwarf"], "answer": 3, "rationale": "Star X has the Sun’s mass. Average-mass stars swell into red giants, shed their outer layers as a planetary nebula, and leave behind a white dwarf. Only very massive stars become supergiants, go supernova, and form neutron stars or black holes."}]}, {"id": "c6", "teks": "8.10A", "topic": "Sun, Ocean & Atmosphere Interactions", "title": "Beach Town Weather Watch", "color": "#0F8FC7", "scenario": "<p>A weather club in a coastal town records the temperature of the land and the ocean surface on a sunny summer day. Most afternoons, clouds build up and a thunderstorm forms over the town.</p><table class='data'><tr><th>Time</th><th>Land Temperature</th><th>Ocean Temperature</th></tr><tr><td>3:00 AM</td><td>20 °C</td><td>24 °C</td></tr><tr><td>9:00 AM</td><td>24 °C</td><td>24 °C</td></tr><tr><td>2:00 PM</td><td>33 °C</td><td>26 °C</td></tr></table><p class='note'>Air moves from areas of higher pressure (cooler, sinking air) toward areas of lower pressure (warmer, rising air).</p>", "items": [{"type": "inline", "stem": "Select the correct answer from each drop-down menu to complete the sentence.", "text": "At 2:00 PM, the land is {0} than the ocean, so air over the land rises and a breeze blows {1}.", "blanks": [{"options": ["warmer", "cooler"], "answer": 0}, {"options": ["from the land toward the ocean", "from the ocean toward the land"], "answer": 1}], "rationale": "At 2:00 PM the land is 33 °C and the ocean is 26 °C. Land heats up faster than water. Warm air rises over the land, which creates lower pressure there. Cooler air from over the ocean moves in to replace it, making a sea breeze."}, {"type": "grid", "stem": "In each process, is energy ABSORBED or RELEASED? Select ONE box in each row.", "cols": ["Energy absorbed", "Energy released"], "rows": [{"label": "Sunlight heats the ocean surface and water evaporates.", "answer": 0}, {"label": "Water vapor condenses into cloud droplets.", "answer": 1}, {"label": "The land heats up quickly during the day.", "answer": 0}, {"label": "The land gives off heat to the air at night.", "answer": 1}], "rationale": "Evaporation and heating absorb energy. Condensation releases energy, and that energy powers thunderstorms. At night the land loses energy to the air, which is why it is cooler than the ocean at 3:00 AM."}, {"type": "multi", "stem": "Which TWO statements explain why thunderstorms often form over the town on hot afternoons?", "select": 2, "options": ["Clouds form when water vapor gains energy and evaporates.", "The ocean cools down faster than the land in the afternoon.", "Energy from the Sun evaporates ocean water, adding water vapor to the air.", "Warm, moist air rises, cools, and its water vapor condenses into clouds.", "Cold air sinks over the hot land and turns into rain."], "answers": [2, 3], "rationale": "The Sun’s energy evaporates ocean water into the atmosphere. The heated land makes warm, moist air rise. As the air rises it cools, and the water vapor condenses into storm clouds. Water changes temperature more slowly than land, and condensation releases energy rather than absorbing it."}]}, {"id": "c7", "teks": "7.10B", "topic": "Plate Tectonics", "title": "Plate Boundary Field Guide", "color": "#C0392B", "scenario": "<p>A geologist makes a field guide to places where plate tectonics shapes Earth’s surface.</p><table class='data'><tr><th>Location</th><th>What Is Observed</th></tr><tr><td>Mid-Atlantic Ridge</td><td>Underwater mountain range. Magma rises and the ocean floor on each side gets older moving away from the ridge.</td></tr><tr><td>Himalayas</td><td>The tallest mountains on Earth. They are still rising as India pushes into Asia.</td></tr><tr><td>San Andreas Fault</td><td>Frequent earthquakes as two plates grind past each other horizontally.</td></tr><tr><td>Hawaiian Islands</td><td>A chain of volcanoes in the middle of the Pacific Plate. The oldest islands are farthest northwest.</td></tr><tr><td>Yellowstone</td><td>A supervolcano in the middle of the North American Plate with geysers and hot springs.</td></tr></table>", "items": [{"type": "inline", "stem": "Select the correct answer from each drop-down menu to complete the sentence.", "text": "The Atlantic Ocean basin is getting wider because the plates at the Mid-Atlantic Ridge are {0}, and rising magma forms {1}.", "blanks": [{"options": ["colliding", "moving apart", "sliding past each other"], "answer": 1}, {"options": ["a deep trench", "new ocean crust", "tall continental mountains"], "answer": 1}], "rationale": "At a divergent boundary, plates move apart. Magma rises into the gap and cools into new ocean crust. That is why the ocean floor is youngest at the ridge and the ocean basin grows wider over time."}, {"type": "grid", "stem": "What causes the features at each location? Select ONE box in each row.", "cols": ["Divergent boundary", "Convergent boundary", "Transform boundary", "Hot spot"], "rows": [{"label": "Mid-Atlantic Ridge", "answer": 0}, {"label": "Himalayas", "answer": 1}, {"label": "San Andreas Fault", "answer": 2}, {"label": "Hawaiian Islands", "answer": 3}, {"label": "Yellowstone", "answer": 3}], "rationale": "Plates moving apart make a divergent boundary (Mid-Atlantic Ridge). Plates colliding make a convergent boundary that builds mountains (Himalayas). Plates sliding past each other make a transform boundary with earthquakes (San Andreas). Volcanoes in the middle of a plate form over hot spots (Hawaii and the Yellowstone supervolcano)."}, {"type": "mc", "stem": "The Hawaiian volcanoes are far from any plate boundary. Which statement BEST explains how they formed?", "options": ["Earthquakes along a transform boundary pushed rock up above the ocean.", "The Pacific Plate moves over a hot spot of rising magma, forming a chain of volcanoes.", "Two oceanic plates collide at Hawaii, and one sinks under the other.", "The Pacific Plate is splitting apart into two plates at Hawaii."], "answer": 1, "rationale": "A hot spot stays in place while the plate above it moves. Each new volcano forms over the hot spot, then gets carried away by the moving plate. That is why the oldest islands are farthest from the hot spot."}]}, {"id": "c8", "teks": "8.12B", "topic": "Ecological Succession", "title": "Two Sites, Two Starts", "color": "#4E9F3D", "scenario": "<p>Ecologists count the number of plant species growing at two sites over time.</p><ul><li><b>Site 1:</b> A lava flow covered the area with bare rock. No soil was left.</li><li><b>Site 2:</b> A forest fire burned the trees, but the soil, seeds and some roots survived underground.</li></ul><table class='data'><tr><th>Years After Event</th><th>Site 1 Species</th><th>Site 2 Species</th></tr><tr><td>0</td><td>0</td><td>2</td></tr><tr><td>5</td><td>2</td><td>30</td></tr><tr><td>10</td><td>3</td><td>45</td></tr><tr><td>30</td><td>12</td><td>58</td></tr><tr><td>50</td><td>25</td><td>60</td></tr></table>", "items": [{"type": "inline", "stem": "Select the correct answer from each drop-down menu to complete the sentence.", "text": "Site 1 is going through {0} succession because the lava left {1}.", "blanks": [{"options": ["secondary", "primary"], "answer": 1}, {"options": ["soil with seeds and roots", "bare rock with no soil"], "answer": 1}], "rationale": "Primary succession starts where there is no soil, like on new lava rock. Pioneer species such as lichens and moss have to break down rock to begin forming soil, so species diversity grows slowly."}, {"type": "grid", "stem": "Does each statement describe primary succession, secondary succession, or both? Select ONE box in each row.", "cols": ["Primary", "Secondary", "Both"], "rows": [{"label": "Begins with pioneer species such as lichens that help break down rock", "answer": 0}, {"label": "Starts in an area where soil is already present", "answer": 1}, {"label": "Species diversity increases over time", "answer": 2}, {"label": "Can happen after a forest fire or on an abandoned farm field", "answer": 1}, {"label": "Can happen after a glacier melts away and leaves bare rock", "answer": 0}], "rationale": "Primary succession begins on bare rock with no soil, for example after lava flows or retreating glaciers. Secondary succession begins where soil remains, for example after fires or on abandoned fields. In both types, species diversity increases over time."}, {"type": "mc", "stem": "Why did Site 2 have 30 species after only 5 years, while Site 1 took more than 30 years to reach even 12 species?", "options": ["Lichens grow faster after a fire than on lava rock.", "Site 2 received more sunlight than Site 1.", "Site 2 still had soil, seeds and roots, so plants could regrow quickly.", "Fires add new species directly to an ecosystem."], "answer": 2, "rationale": "Soil is the key. In secondary succession, soil, seeds and roots survive, so populations recover fast. At Site 1, soil has to form from rock first, which takes a very long time."}]}, {"id": "c9", "teks": "8.13A", "topic": "Cell Structures & Functions", "title": "Microscope Mystery Samples", "color": "#D63384", "scenario": "<p>Students look at two unknown cell samples under a microscope and record what they see.</p><table class='data'><tr><th>Structure</th><th>Sample A</th><th>Sample B</th></tr><tr><td>Rigid outer layer around the cell membrane</td><td>Yes</td><td>No</td></tr><tr><td>Green, oval structures</td><td>Yes</td><td>No</td></tr><tr><td>Large central storage sac</td><td>Yes</td><td>No (small ones only)</td></tr><tr><td>Nucleus</td><td>Yes</td><td>Yes</td></tr><tr><td>Shape</td><td>Boxy, rectangular</td><td>Round, irregular</td></tr></table>", "items": [{"type": "inline", "stem": "Select the correct answer from each drop-down menu to complete the sentence.", "text": "Sample A is most likely a {0} cell because it has {1}.", "blanks": [{"options": ["plant", "animal"], "answer": 0}, {"options": ["a nucleus and a cell membrane", "a cell wall and chloroplasts", "mitochondria and ribosomes"], "answer": 1}], "rationale": "The rigid outer layer is a cell wall, and the green ovals are chloroplasts. Only plant cells have these structures. Plant and animal cells both have a nucleus, a cell membrane, mitochondria and ribosomes, so those can’t tell them apart."}, {"type": "grid", "stem": "Which cell structure performs each function? Select ONE box in each row.", "cols": ["Cell membrane", "Mitochondria", "Ribosome", "Chloroplast", "Vacuole"], "rows": [{"label": "Makes proteins", "answer": 2}, {"label": "Releases energy from food (cellular respiration)", "answer": 1}, {"label": "Controls what enters and leaves the cell", "answer": 0}, {"label": "Captures light energy to make sugar (photosynthesis)", "answer": 3}, {"label": "Stores water and other materials", "answer": 4}], "rationale": "Ribosomes make proteins. Mitochondria release energy from food. The cell membrane controls what goes in and out. Chloroplasts capture light energy for photosynthesis. Vacuoles store water and other materials."}, {"type": "multi", "stem": "Which TWO structures would be found in BOTH Sample A and Sample B?", "select": 2, "options": ["Cell wall", "Mitochondria", "Cell membrane", "Chloroplast", "Large central vacuole"], "answers": [1, 2], "rationale": "Plant and animal cells both have mitochondria and a cell membrane, as well as a nucleus, ribosomes and cytoplasm. Only plant cells have a cell wall, chloroplasts and a large central vacuole."}]}, {"id": "c10", "teks": "8.13C", "topic": "Variation & Adaptation", "title": "Hurricane Island Lizards", "color": "#E09F1F", "scenario": "<p>Scientists measure the toe pads of lizards on a small island. Large toe pads help a lizard grip branches. A strong hurricane hits the island. The scientists measure the lizards that survived, and later they measure the survivors’ offspring.</p><table class='data'><tr><th>Group</th><th>Average Toe Pad Size (relative)</th></tr><tr><td>Population before the hurricane</td><td>1.00</td></tr><tr><td>Survivors after the hurricane</td><td>1.15</td></tr><tr><td>Next generation (offspring of survivors)</td><td>1.12</td></tr></table><p class='note'>Toe pad size varies from lizard to lizard and is passed from parents to offspring.</p>", "items": [{"type": "inline", "stem": "Select the correct answer from each drop-down menu to complete the sentence.", "text": "The survivors had {0} toe pads on average because lizards that could {1} were more likely to survive the hurricane.", "blanks": [{"options": ["smaller", "the same size", "larger"], "answer": 2}, {"options": ["change color to hide", "grip branches more tightly", "run faster on the ground"], "answer": 1}], "rationale": "The survivors’ average was 1.15, compared with 1.00 before the hurricane. Lizards with larger toe pads held on to branches during the strong winds, so more of them survived."}, {"type": "grid", "stem": "Is each adaptation structural, behavioral or physiological? Select ONE box in each row.", "cols": ["Structural", "Behavioral", "Physiological"], "rows": [{"label": "Large toe pads that grip branches", "answer": 0}, {"label": "Hiding on the underside of branches during storms", "answer": 1}, {"label": "A body chemical that slows water loss in dry weather", "answer": 2}, {"label": "Long back legs for jumping", "answer": 0}, {"label": "Basking in the sun in the morning to warm up", "answer": 1}], "rationale": "Structural adaptations are body parts, like toe pads and legs. Behavioral adaptations are actions, like hiding and basking. Physiological adaptations are processes inside the body, like a chemical that slows water loss."}, {"type": "scr", "stem": "Describe how the average toe pad size of the lizard population could change over many generations if strong hurricanes keep hitting the island. Use the data in your answer.", "sample": "Lizards in the population have different toe pad sizes. During hurricanes, lizards with larger toe pads can grip branches and are more likely to survive. The survivors’ average went up from 1.00 to 1.15. The survivors reproduce and pass large toe pads to their offspring, whose average was 1.12. After many generations with repeated hurricanes, large toe pads would become more common, and the average toe pad size of the population would increase.", "rubric": ["2 points: Explains that variation plus better survival of large-toe-pad lizards leads to that trait being passed on AND growing more common over generations, using at least one data value.", "1 point: Gives a correct idea but leaves out the generations or inheritance part, or uses no data.", "0 points: Incorrect, or says individual lizards grow bigger toe pads because they need them."]}]}]};
+const TYPE = {
+  inline:{name:"INLINE CHOICE",color:"#2D6CDF",tip:"<b>Tip:</b> Read the whole sentence first. Then check that it makes sense with your choices filled in."},
+  grid:{name:"MATCH TABLE GRID",color:"#7B4FD6",tip:"<b>Tip:</b> Go one row at a time and choose ONE box in each row. Look back at the scenario for every row."},
+  multi:{name:"MULTISELECT",color:"#E4572E",tip:"<b>Tip:</b> Choose exactly the number asked for. All of your choices have to be correct to earn the point."},
+  mc:{name:"MULTIPLE CHOICE",color:"#16233F",tip:"<b>Tip:</b> Cross out the choices you know are wrong first."},
+  scr:{name:"SHORT CONSTRUCTED RESPONSE",color:"#1B998B",tip:"<b>Tip:</b> Answer every part of the question in complete sentences, and use numbers from the scenario."}
+};
+const MAX = {inline:2,grid:2,multi:1,mc:1,scr:2};
+const LET = "ABCDEFGH";
+let order=[], idx=0, qn=1, results=[], name="";
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function buildPicks(){
+  const box=$("#picks"); box.innerHTML="";
+  DATA.clusters.forEach((c,i)=>{
+    const l=document.createElement("label"); l.className="pick sel";
+    l.innerHTML=`<input type="checkbox" checked data-i="${i}"><span class="tk">${c.teks}</span><span>${esc(c.topic)}</span>`;
+    l.querySelector("input").addEventListener("change",e=>l.classList.toggle("sel",e.target.checked));
+    box.appendChild(l);
+  });
+}
+function setAll(v){document.querySelectorAll("#picks input").forEach(x=>{x.checked=v;x.closest(".pick").classList.toggle("sel",v)})}
+$("#all").onclick=()=>setAll(true);
+$("#none").onclick=()=>setAll(false);
+
+$("#go").onclick=()=>{
+  name=$("#nm").value.trim();
+  const chosen=[...document.querySelectorAll("#picks input")].filter(x=>x.checked).map(x=>+x.dataset.i);
+  if(name.split(/\s+/).length<2){ $("#starterr").textContent="Please type your first AND last name."; return; }
+  if(!chosen.length){ $("#starterr").textContent="Pick at least one cluster."; return; }
+  $("#starterr").textContent="";
+  order=chosen; idx=0; qn=1; results=[];
+  show("s-cluster"); renderCluster();
+};
+
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
+
+function renderCluster(){
+  const c=DATA.clusters[order[idx]];
+  document.documentElement.style.setProperty("--accent",c.color);
+  $("#prog").textContent=`Cluster ${idx+1} of ${order.length}`;
+  $("#c-teks").textContent="TEKS "+c.teks;
+  $("#c-title").textContent=c.title;
+  $("#c-topic").textContent=c.topic;
+  $("#c-range").textContent=`${qn}–${qn+c.items.length-1}`;
+  $("#c-scn").innerHTML=c.scenario;
+  const qs=$("#c-qs"); qs.innerHTML="";
+  c.items.forEach((it,k)=>{
+    const t=TYPE[it.type], n=qn+k;
+    const d=document.createElement("div"); d.className="card q"; d.dataset.k=k;
+    let h=`<div class="qtop"><span class="qnum">${n}</span><span class="qtype" style="background:${t.color}">${t.name}</span><span class="qpts">${MAX[it.type]} pt${MAX[it.type]>1?"s":""}${it.type==="scr"?" • teacher scored":""}</span></div><div class="tip">${t.tip}</div><div class="stem">${esc(it.stem)}</div>`;
+    if(it.type==="inline"){
+      let s=esc(it.text);
+      it.blanks.forEach((b,j)=>{
+        const opts=b.options.map((o,m)=>`<option value="${m}">${esc(o)}</option>`).join("");
+        s=s.replace(`{${j}}`,`<select class="dd" data-j="${j}"><option value="">Select…</option>${opts}</select>`);
+      });
+      h+=`<div class="sentence">${s}</div>`;
+    } else if(it.type==="grid"){
+      h+=`<table class="grid"><tr><th></th>${it.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>`;
+      it.rows.forEach((r,ri)=>{
+        h+=`<tr><td>${esc(r.label)}</td>${it.cols.map((c,ci)=>`<td data-r="${ri}" data-c="${ci}"><input type="radio" name="g${n}-${ri}" value="${ci}" aria-label="${esc(r.label)}: ${esc(c)}"></td>`).join("")}</tr>`;
+      });
+      h+=`</table>`;
+    } else if(it.type==="mc"||it.type==="multi"){
+      const ty=it.type==="mc"?"radio":"checkbox";
+      it.options.forEach((o,m)=>{h+=`<label class="opt" data-m="${m}"><input type="${ty}" name="o${n}" value="${m}"><span class="let">${LET[m]}</span><span>${esc(o)}</span></label>`});
+    } else if(it.type==="scr"){
+      h+=`<textarea class="scr" placeholder="Type your answer here in complete sentences…"></textarea><div class="count">0 words</div>`;
+    }
+    h+=`<div class="fb"></div>`;
+    d.innerHTML=h; qs.appendChild(d);
+    if(it.type==="multi"){
+      d.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{
+        const on=[...d.querySelectorAll("input:checked")];
+        if(on.length>it.select){inp.checked=false;$("#cerr").textContent=`Question ${n}: choose only ${it.select}.`;}
+        d.querySelectorAll(".opt").forEach(o=>o.classList.toggle("sel",o.querySelector("input").checked));
+      }));
+    }
+    if(it.type==="mc"){
+      d.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>d.querySelectorAll(".opt").forEach(o=>o.classList.toggle("sel",o.querySelector("input").checked))));
+    }
+    if(it.type==="scr"){
+      const ta=d.querySelector("textarea"), ct=d.querySelector(".count");
+      ta.addEventListener("input",()=>{const w=ta.value.trim().split(/\s+/).filter(Boolean).length;ct.textContent=w+" word"+(w===1?"":"s")});
+    }
+  });
+  $("#cerr").textContent=""; $("#chip").style.display="none";
+  $("#check").style.display=""; $("#next").style.display="none";
+  $("#next").textContent= idx===order.length-1 ? "See My Results →" : "Next Cluster →";
+}
+
+function answered(it,d){
+  if(it.type==="inline") return [...d.querySelectorAll("select")].every(s=>s.value!=="");
+  if(it.type==="grid") return it.rows.every((r,ri)=>d.querySelector(`input[name$="-${ri}"]:checked`));
+  if(it.type==="mc") return !!d.querySelector("input:checked");
+  if(it.type==="multi") return d.querySelectorAll("input:checked").length===it.select;
+  if(it.type==="scr") return d.querySelector("textarea").value.trim().split(/\s+/).filter(Boolean).length>=8;
+}
+function partial(correct,total){ return correct===total?2:(total>1&&correct===total-1?1:0); }
+
+$("#check").onclick=()=>{
+  const c=DATA.clusters[order[idx]];
+  const cards=[...document.querySelectorAll("#c-qs .q")];
+  for(let k=0;k<c.items.length;k++){
+    if(!answered(c.items[k],cards[k])){
+      const it=c.items[k];
+      $("#cerr").textContent=`Finish question ${qn+k} first.`+(it.type==="scr"?" Write at least one full sentence.":it.type==="multi"?` Choose exactly ${it.select}.`:"");
+      cards[k].scrollIntoView({behavior:"smooth",block:"center"}); return;
+    }
+  }
+  $("#cerr").textContent="";
+  let got=0,max=0; const scr=[];
+  c.items.forEach((it,k)=>{
+    const d=cards[k], fb=d.querySelector(".fb"); let p=0;
+    d.querySelectorAll("input,select,textarea").forEach(x=>x.disabled=true);
+    if(it.type==="inline"){
+      let ok=0; d.querySelectorAll("select").forEach(s=>{const b=it.blanks[+s.dataset.j];const good=+s.value===b.answer;ok+=good;s.classList.add(good?"ok":"no")});
+      p=partial(ok,it.blanks.length);
+      if(p<2) fb.dataset.extra="Correct: "+it.blanks.map(b=>"“"+b.options[b.answer]+"”").join(" and ");
+    } else if(it.type==="grid"){
+      let ok=0; it.rows.forEach((r,ri)=>{const ch=d.querySelector(`input[name$="-${ri}"]:checked`);const v=+ch.value;const td=ch.closest("td");if(v===r.answer){ok++;td.classList.add("ok")}else{td.classList.add("no");d.querySelector(`td[data-r="${ri}"][data-c="${r.answer}"]`).classList.add("key")}});
+      p=partial(ok,it.rows.length);
+    } else if(it.type==="mc"){
+      const v=+d.querySelector("input:checked").value; p=v===it.answer?1:0;
+      d.querySelectorAll(".opt").forEach(o=>{const m=+o.dataset.m;if(m===v)o.classList.add(m===it.answer?"ok":"no");else if(m===it.answer)o.classList.add("key")});
+    } else if(it.type==="multi"){
+      const vs=[...d.querySelectorAll("input:checked")].map(x=>+x.value);
+      p=(vs.length===it.answers.length&&vs.every(v=>it.answers.includes(v)))?1:0;
+      d.querySelectorAll(".opt").forEach(o=>{const m=+o.dataset.m;if(vs.includes(m))o.classList.add(it.answers.includes(m)?"ok":"no");else if(it.answers.includes(m))o.classList.add("key")});
+    }
+    if(it.type==="scr"){
+      const txt=d.querySelector("textarea").value.trim();
+      scr.push({n:qn+k,stem:it.stem,txt});
+      fb.className="fb show scr";
+      fb.innerHTML=`<div class="h">✎ Compare your answer to this sample:</div>${esc(it.sample)}<ul>${it.rubric.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`;
+    } else {
+      got+=p; max+=MAX[it.type];
+      const full=p===MAX[it.type];
+      fb.className="fb show "+(full?"ok":(p>0?"part":"no"));
+      fb.innerHTML=`<div class="h">${full?"✓ Correct!":p>0?"◐ Partly correct: "+p+" of "+MAX[it.type]+" points":"✗ Not quite"}</div>${fb.dataset.extra?"<div><b>"+esc(fb.dataset.extra)+"</b></div>":""}${esc(it.rationale)}`;
+    }
+  });
+  results.push({teks:c.teks,topic:c.topic,got,max,scr});
+  $("#chip").textContent=`Cluster score: ${got} / ${max}`; $("#chip").style.display="inline-block";
+  $("#check").style.display="none"; $("#next").style.display="";
+};
+
+$("#next").onclick=()=>{
+  qn+=DATA.clusters[order[idx]].items.length; idx++;
+  if(idx<order.length){ renderCluster(); window.scrollTo(0,0); } else finish();
+};
+
+function finish(){
+  document.documentElement.style.setProperty("--accent","#13A89E");
+  $("#prog").textContent="Finished";
+  const got=results.reduce((a,r)=>a+r.got,0), max=results.reduce((a,r)=>a+r.max,0);
+  const pct=max?Math.round(100*got/max):0;
+  $("#e-name").textContent=name;
+  $("#e-date").textContent=new Date().toLocaleDateString("en-US",{weekday:"short",month:"long",day:"numeric",year:"numeric"});
+  $("#e-count").textContent=results.length;
+  const col=pct>=80?"#1E9E5A":pct>=60?"#E0A800":"#D64545";
+  $("#e-ring").style.background=`conic-gradient(${col} ${pct*3.6}deg,#E7EBF2 0)`;
+  $("#e-ring").innerHTML=`<div style="background:#fff;width:92px;height:92px;border-radius:50%;display:grid;place-items:center">${pct}%</div>`;
+  $("#e-pts").textContent=`${got} / ${max} points`;
+  const allscr=results.flatMap(r=>r.scr);
+  $("#e-scrnote").textContent=allscr.length?`+ ${allscr.length} written response${allscr.length>1?"s":""} for your teacher to score`:"";
+  $("#e-rows").innerHTML=results.map(r=>{const p=r.max?Math.round(100*r.got/r.max):0;return `<tr><td><b>${r.teks}</b></td><td>${esc(r.topic)}</td><td>${r.got} / ${r.max}</td><td><div class="bar"><i style="width:${p}%;background:${p>=80?"#1E9E5A":p>=60?"#E0A800":"#D64545"}"></i></div></td></tr>`}).join("");
+  $("#e-scrwrap").style.display=allscr.length?"":"none";
+  $("#e-scr").innerHTML=allscr.map(s=>`<div class="s"><b>Q${s.n}.</b> ${esc(s.txt)}</div>`).join("");
+  show("s-end");
+}
+$("#again").onclick=()=>{show("s-start");$("#prog").textContent=""};
+buildPicks();
+</script>
+</body>
+</html>
