@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 10 STAAR Science Traps | Science with Mrs. Lennon</title>
+<style>
+:root{
+  --navy:#16233F; --ink:#1E2433; --muted:#5D6678; --line:#DDE2EA; --bg:#F3F5F9;
+  --teal:#13A89E; --teal-d:#0C7F77; --yellow:#FFC93C; --coral:#FF6B5B;
+  --good:#1E9E5A; --good-bg:#E6F6EC; --bad:#D64545; --bad-bg:#FCEAEA;
+  --accent:#13A89E;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",Inter,Roboto,system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.5}
+button{font-family:inherit}
+.topbar{background:var(--navy);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:14px;border-bottom:5px solid var(--yellow)}
+.brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--yellow);font-weight:700}
+.apptitle{font-size:20px;font-weight:800}
+.spacer{flex:1}
+.progress{font-size:14px;color:#C9D2E3;font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:24px}
+.screen{display:none}
+.screen.on{display:block}
+.card{background:#fff;border-radius:16px;box-shadow:0 2px 0 rgba(22,35,63,.06),0 8px 24px rgba(22,35,63,.06);padding:24px}
+
+/* START */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:start}
+.hero h1{font-size:34px;line-height:1.15;margin:0 0 6px;color:var(--navy)}
+.hero .sub{color:var(--muted);margin:0 0 18px;font-weight:600}
+label.f{display:block;font-weight:700;font-size:14px;color:var(--navy);margin:14px 0 6px}
+input.txt{width:100%;font-size:18px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;font-family:inherit}
+input.txt:focus{outline:none;border-color:var(--teal)}
+.picklist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.pick{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:14.5px;background:#fff}
+.pick input{width:18px;height:18px;flex:0 0 18px;accent-color:var(--teal)}
+.pick .tk{font-weight:800;color:var(--navy);min-width:48px}
+.pick.sel{border-color:var(--teal);background:#EFFAF8}
+.minirow{display:flex;gap:12px;font-size:14px;margin-top:8px}
+.linkbtn{background:none;border:none;color:var(--teal-d);font-weight:700;cursor:pointer;padding:0;font-size:14px;text-decoration:underline}
+.btn{background:var(--teal);color:#fff;border:none;border-radius:12px;padding:14px 26px;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 var(--teal-d);transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--teal-d)}
+.btn.coral{background:var(--coral);box-shadow:0 4px 0 #D24B3C}
+.btn.navy{background:var(--navy);box-shadow:0 4px 0 #0A1226}
+.err{color:var(--bad);font-weight:700;font-size:15px;min-height:22px;margin-top:10px}
+.guide h2{margin:0 0 12px;font-size:20px;color:var(--navy)}
+.gcard{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.gcard:first-of-type{border-top:none}
+.gicon{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;font-weight:800;color:#fff}
+.gcard b{display:block;color:var(--navy)}
+.gcard span{font-size:14.5px;color:var(--muted)}
+
+/* CLUSTER */
+.chead{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.tekpill{background:var(--accent);color:#fff;font-weight:800;border-radius:999px;padding:6px 14px;font-size:14px;letter-spacing:.04em}
+.chead h2{margin:0;font-size:26px;color:var(--navy)}
+.chead .topic{color:var(--muted);font-weight:600;font-size:15px}
+.clusterbanner{background:#fff;border-left:6px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:14.5px;color:var(--muted);margin-bottom:16px}
+.clusterbanner b{color:var(--navy)}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;align-items:start}
+.stim{position:sticky;top:16px;border-top:6px solid var(--accent)}
+.stim h3{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.stim p{margin:0 0 12px}
+.stim ul{margin:0 0 12px;padding-left:20px}
+table.data{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:15.5px}
+table.data th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px;font-size:14px}
+table.data td{border:1px solid var(--line);padding:7px 10px}
+table.data tr:nth-child(even) td{background:#F7F9FC}
+.note{font-size:14px;color:var(--muted);background:#FFF8E1;border-radius:8px;padding:8px 10px;border-left:4px solid var(--yellow)}
+.eq{text-align:center;font-size:20px;font-weight:700;background:#F3F5F9;border-radius:10px;padding:10px}
+.q{margin-bottom:18px;position:relative}
+.qtop{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.qnum{background:var(--navy);color:#fff;font-weight:800;border-radius:8px;width:34px;height:34px;display:grid;place-items:center}
+.qtype{font-size:12.5px;font-weight:800;letter-spacing:.08em;border-radius:6px;padding:4px 9px;color:#fff}
+.qpts{margin-left:auto;font-size:13px;color:var(--muted);font-weight:700}
+.tip{font-size:13.5px;color:var(--muted);background:#F3F5F9;border-radius:8px;padding:6px 10px;margin-bottom:10px}
+.tip b{color:var(--navy)}
+.stem{font-weight:600;margin-bottom:10px}
+.sentence{font-size:18px;line-height:2.3}
+select.dd{font-size:16px;font-family:inherit;padding:5px 8px;border:2px solid var(--navy);border-radius:8px;background:#fff;max-width:100%;cursor:pointer}
+select.dd.ok{border-color:var(--good);background:var(--good-bg)}
+select.dd.no{border-color:var(--bad);background:var(--bad-bg)}
+table.grid{border-collapse:collapse;width:100%;font-size:15px}
+table.grid th{background:#EEF1F6;color:var(--navy);padding:8px 6px;font-size:13px;text-align:center;border:1px solid var(--line)}
+table.grid th:first-child{text-align:left}
+table.grid td{border:1px solid var(--line);padding:8px;text-align:center}
+table.grid td:first-child{text-align:left}
+table.grid input{width:22px;height:22px;accent-color:var(--navy);cursor:pointer}
+table.grid td.ok{background:var(--good-bg)}
+table.grid td.no{background:var(--bad-bg)}
+table.grid td.key{box-shadow:inset 0 0 0 3px var(--good)}
+.opt{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff}
+.opt input{width:20px;height:20px;margin-top:2px;accent-color:var(--navy);flex:0 0 auto}
+.opt.sel{border-color:var(--navy);background:#F4F6FB}
+.opt.ok{border-color:var(--good);background:var(--good-bg)}
+.opt.no{border-color:var(--bad);background:var(--bad-bg)}
+.opt.key{border-color:var(--good);border-style:dashed}
+.opt .let{font-weight:800;color:var(--navy);min-width:20px}
+textarea.scr{width:100%;min-height:150px;font-size:16px;font-family:inherit;padding:12px;border:2px solid var(--line);border-radius:10px;resize:vertical}
+textarea.scr:focus{outline:none;border-color:var(--navy)}
+.count{font-size:13px;color:var(--muted);text-align:right}
+.fb{display:none;margin-top:12px;border-radius:10px;padding:10px 12px;font-size:15px}
+.fb.show{display:block}
+.fb.ok{background:var(--good-bg);border-left:5px solid var(--good)}
+.fb.part{background:#FFF6DB;border-left:5px solid #E0A800}
+.fb.no{background:var(--bad-bg);border-left:5px solid var(--bad)}
+.fb.scr{background:#EEF3FF;border-left:5px solid #3C64C8}
+.fb .h{font-weight:800;margin-bottom:4px}
+.fb ul{margin:6px 0 0;padding-left:20px;font-size:14px}
+.actions{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:8px}
+.score-chip{font-weight:800;color:var(--navy);background:#fff;border-radius:999px;padding:8px 14px;border:2px solid var(--line);display:none}
+
+/* END */
+.cert{max-width:900px;margin:0 auto;border-top:10px solid var(--yellow)}
+.cert h1{margin:0;color:var(--navy);font-size:30px}
+.wholine{display:flex;gap:24px;flex-wrap:wrap;margin:14px 0 18px;font-size:17px}
+.wholine div{background:#F3F5F9;border-radius:10px;padding:10px 16px}
+.wholine b{color:var(--navy)}
+.bigscore{display:flex;align-items:center;gap:20px;margin-bottom:16px}
+.ring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:900;color:var(--navy)}
+.bigscore .lbl{font-size:15px;color:var(--muted)}
+.bigscore .pts{font-size:24px;font-weight:800;color:var(--navy)}
+table.res{border-collapse:collapse;width:100%;font-size:15px;margin-bottom:16px}
+table.res th{background:var(--navy);color:#fff;padding:7px 10px;text-align:left;font-size:13.5px}
+table.res td{border-bottom:1px solid var(--line);padding:6px 10px}
+.bar{height:10px;background:#E7EBF2;border-radius:6px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:var(--teal)}
+.scrlist .s{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14.5px}
+.scrlist .s b{color:var(--navy)}
+.shot{background:var(--yellow);color:var(--navy);font-weight:800;border-radius:10px;padding:12px 16px;text-align:center;margin:14px 0}
+
+@media (max-width:860px){
+  .hero,.split{grid-template-columns:1fr}
+  .stim{position:static}
+  .picklist{grid-template-columns:1fr}
+  .wrap{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <div class="brand">Science with Mrs. Lennon</div>
+    <div class="apptitle">Top 10 STAAR Science Traps</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="progress" id="prog"></div>
+</div>
+
+<div class="wrap">
+  <!-- START -->
+  <section class="screen on" id="s-start">
+    <div class="hero">
+      <div class="card">
+        <h1>Beat the Top 10 STAAR Traps</h1>
+        <p class="sub">8th Grade Science • 2026 Released STAAR</p>
+        <p style="margin:0 0 6px">Each <b>trap</b> starts with a mini-lesson: why students miss it and <b>the fix</b>. Read the fix first, then use it on 3 practice questions.</p>
+        <label class="f" for="nm">Your first and last name</label>
+        <input class="txt" id="nm" autocomplete="off" placeholder="Type your name">
+        <label class="f">Traps to complete <span style="font-weight:600;color:var(--muted)">(your teacher may tell you which ones)</span></label>
+        <div class="picklist" id="picks"></div>
+        <div class="minirow"><button class="linkbtn" id="all">Select all</button><button class="linkbtn" id="none">Clear all</button></div>
+        <div class="err" id="starterr"></div>
+        <button class="btn" id="go">Start Practice →</button>
+      </div>
+      <div class="card guide">
+        <h2>Question Type Guide</h2>
+        <div class="gcard"><div class="gicon" style="background:#2D6CDF">▾</div><div><b>Inline Choice</b><span>A sentence with drop-down menus. Read the WHOLE sentence first, then pick the choice that makes each part true.</span></div></div>
+        <div class="gcard"><div class="gicon" style="background:#7B4FD6">▦</div><div><b>Match Table Grid</b><span>A table where you choose one box in each row. Decide row by row, and use the scenario for each one.</span></div></div>
+        <div class="gcard"><div class="gicon" style="background:#E4572E">☑</div><div><b>Multiselect</b><span>Choose the exact number of answers asked for. Every choice you pick has to be correct.</span></div></div>
+        <div class="gcard"><div class="gicon" style="background:#1B998B">✎</div><div><b>Short Constructed Response</b><span>Type your own answer. Answer every part of the question and use data from the scenario.</span></div></div>
+        <div class="gcard"><div class="gicon" style="background:#16233F">◉</div><div><b>Multiple Choice</b><span>One correct answer. Get rid of the choices you know are wrong first.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLUSTER -->
+  <section class="screen" id="s-cluster">
+    <div class="chead">
+      <span class="tekpill" id="c-teks"></span>
+      <div><h2 id="c-title"></h2><div class="topic" id="c-topic"></div></div>
+    </div>
+    <div class="clusterbanner"><b>Read the fix on the left,</b> then use it on questions <span id="c-range"></span>.</div>
+    <div class="split">
+      <div class="card stim"><h3>Mini-Lesson</h3><div id="c-scn"></div></div>
+      <div>
+        <div id="c-qs"></div>
+        <div class="err" id="cerr" style="text-align:right"></div>
+        <div class="actions">
+          <span class="score-chip" id="chip"></span>
+          <button class="btn" id="check">Check My Answers</button>
+          <button class="btn coral" id="next" style="display:none">Next Trap →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section class="screen" id="s-end">
+    <div class="card cert">
+      <div class="brand" style="color:var(--teal-d)">Science with Mrs. Lennon • Top 10 STAAR Science Traps</div>
+      <h1>Practice Complete! 🎉</h1>
+      <div class="wholine">
+        <div><b>Name:</b> <span id="e-name"></span></div>
+        <div><b>Date:</b> <span id="e-date"></span></div>
+        <div><b>Traps:</b> <span id="e-count"></span></div>
+      </div>
+      <div class="bigscore">
+        <div class="ring" id="e-ring"></div>
+        <div><div class="lbl">Auto-scored points</div><div class="pts" id="e-pts"></div><div class="lbl" id="e-scrnote"></div></div>
+      </div>
+      <table class="res"><thead><tr><th>TEKS</th><th>Trap</th><th>Points</th><th style="width:28%">Mastery</th></tr></thead><tbody id="e-rows"></tbody></table>
+      <div id="e-scrwrap"><h3 style="color:var(--navy);margin:6px 0 8px">My Written Responses <span style="font-weight:600;font-size:14px;color:var(--muted)">(teacher scores, 0–2 points each)</span></h3><div class="scrlist" id="e-scr"></div></div>
+      <div class="shot">📸 Take a screenshot of this screen and upload it to Google Classroom.</div>
+      <div style="text-align:center"><button class="btn navy" id="again">Start Over</button></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const DATA = {"clusters": [{"id": "t1", "teks": "8.7B", "topic": "Stopping Objects With Different Masses", "title": "Trap #1", "color": "#2D6CDF", "scenario": "<p class=\"note\" style=\"background:#F3F5F9;border-left-color:#9AA3B2\"><b>Released Item 2 tested:</b> Two cars with different masses brake to a stop. Students had to pick the statement that correctly explains the forces and inertia involved.</p>\n<p style=\"background:#FCEAEA;border-left:5px solid #D64545;border-radius:8px;padding:8px 10px;margin:10px 0\"><b>✗ Why students miss it:</b> Students choose “the lighter car stops faster because it has less inertia” or “the brakes apply the same force to both cars” without connecting force AND mass. Some reach for Newton’s third law just because two objects are named.</p>\n<p style=\"background:#FFF4C9;border:2px solid #FFC93C;border-radius:8px;padding:10px 12px;font-weight:700;margin:10px 0\">★ The fix: Inertia depends on mass. More mass = more inertia = MORE force needed to make the same change in motion. Always compare force and mass together (a = F ÷ m).</p>\n<p style=\"background:#E6F6EC;border-left:5px solid #1E9E5A;border-radius:8px;padding:8px 10px;margin:10px 0 0\"><b>Example:</b> A 1,000 kg car and a 2,000 kg truck both slow from 20 m/s to 0 in 5 s (a = 4 m/s²). Car: F = 1,000 × 4 = 4,000 N. Truck: F = 2,000 × 4 = 8,000 N. Twice the mass needs twice the braking force.</p>", "items": [{"type": "mc", "stem": "A loaded shopping cart (40 kg) and an empty cart (10 kg) roll at the same speed. Both must stop in the same amount of time. Which statement is correct?", "options": ["Neither cart needs a force because friction stops all objects equally.", "Both carts need the same force because they have the same speed.", "The loaded cart needs 4 times the stopping force because it has more inertia.", "The empty cart needs more force because it has less inertia."], "answer": 2, "rationale": "Same change in speed in the same time means the same acceleration. F = ma, so 4 times the mass needs 4 times the force."}, {"type": "inline", "stem": "Select the correct answer for each blank.", "text": "A bowling ball has {0} inertia than a soccer ball rolling at the same speed, so stopping it in the same time requires a {1} force.", "blanks": [{"options": ["more", "less"], "answer": 0}, {"options": ["larger", "smaller"], "answer": 0}], "rationale": "The bowling ball has more mass, so it has more inertia and needs a larger force for the same change in motion."}, {"type": "multi", "select": 2, "stem": "A semitruck and a car move at the same speed. Their brakes apply the SAME force. Which TWO statements explain why the truck takes longer to stop?", "options": ["The truck has no inertia while it is moving.", "The truck has more mass, so it has more inertia.", "The road pushes the truck forward harder than the car.", "With the same force, the truck’s acceleration (slowing) is smaller because a = F ÷ m.", "The brakes increase the truck’s mass."], "answers": [1, 3], "rationale": "More mass means more inertia. With the same force, a larger mass gets a smaller acceleration, so the truck slows more gradually."}]}, {"id": "t2", "teks": "7.10A", "topic": "Theory vs. Evidence (Part A / Part B)", "title": "Trap #2", "color": "#8E5A2B", "scenario": "<p class=\"note\" style=\"background:#F3F5F9;border-left-color:#9AA3B2\"><b>Released Item 3 tested:</b> A two-part question. Part A asked which theory explains how the continents separated. Part B asked which ocean-floor observation is evidence for it.</p>\n<p style=\"background:#FCEAEA;border-left:5px solid #D64545;border-radius:8px;padding:8px 10px;margin:10px 0\"><b>✗ Why students miss it:</b> Students pick the evidence (“the fossil record”) as the explanation, or confuse superposition with plate movement. In Part B they choose a smooth or bare sea floor, which shows nothing about movement. A wrong Part A usually means a wrong Part B too.</p>\n<p style=\"background:#FFF4C9;border:2px solid #FFC93C;border-radius:8px;padding:10px 12px;font-weight:700;margin:10px 0\">★ The fix: A THEORY explains (continental drift and plate tectonics). EVIDENCE is what we observe: matching fossils and rock layers across oceans, plus mid-ocean ridges, rift valleys and volcanoes on the sea floor. Part B must SUPPORT your Part A answer.</p>\n<p style=\"background:#E6F6EC;border-left:5px solid #1E9E5A;border-radius:8px;padding:8px 10px;margin:10px 0 0\"><b>Example:</b> Mesosaurus fossils are found only in South America and Africa. That observation is evidence. The explanation, the theory, is that the two continents were once joined and have drifted apart.</p>", "items": [{"type": "grid", "stem": "Is each statement EVIDENCE (an observation) or an EXPLANATION (a theory)? Mark ONE box in each row.", "cols": ["Evidence", "Explanation"], "rows": [{"label": "Glossopteris plant fossils are found in Africa, India and Antarctica.", "answer": 0}, {"label": "The continents were once joined and have moved apart.", "answer": 1}, {"label": "Matching rock layers are found in Brazil and West Africa.", "answer": 0}, {"label": "Ocean floor rock is youngest at mid-ocean ridges.", "answer": 0}, {"label": "Earth’s plates move slowly on the hot, soft layer below them.", "answer": 1}], "rationale": "Fossils, rock layers and rock ages are things scientists observe (evidence). Statements about how and why plates moved are explanations."}, {"type": "mc", "stem": "Part A: Scientists find that ocean floor rock is youngest at a mid-ocean ridge and gets older farther away on both sides. What does this BEST support?", "options": ["The continents have never moved.", "The sea floor spreads as plates move apart at the ridge.", "The ocean basin is getting smaller at the ridge.", "Older rock layers are always found on top of younger layers."], "answer": 1, "rationale": "New crust forms at the ridge and moves away on both sides, so the youngest rock is in the middle. This is sea-floor spreading."}, {"type": "mc", "stem": "Part B: Which observation would ALSO support your answer to Part A?", "options": ["Fish fossils found in ocean sediment", "Ocean water that gets colder with depth", "A rift valley with volcanoes running along the top of the ridge", "A smooth, flat sea floor with no features"], "answer": 2, "rationale": "A rift valley with volcanoes shows magma rising where the plates pull apart. Smooth floor, water temperature and fish fossils do not show plate movement."}]}, {"id": "t3", "teks": "7.10B", "topic": "Subduction and Plate Density", "title": "Trap #3", "color": "#C0392B", "scenario": "<p class=\"note\" style=\"background:#F3F5F9;border-left-color:#9AA3B2\"><b>Released Item 7 tested:</b> A diagram of a plate boundary that forms a mountain. Students had to identify what was happening at the boundary.</p>\n<p style=\"background:#FCEAEA;border-left:5px solid #D64545;border-radius:8px;padding:8px 10px;margin:10px 0\"><b>✗ Why students miss it:</b> Students mix up boundary types (convergent, divergent, transform) or flip the density rule and say the lighter plate sinks.</p>\n<p style=\"background:#FFF4C9;border:2px solid #FFC93C;border-radius:8px;padding:10px 12px;font-weight:700;margin:10px 0\">★ The fix: DENSER plate sinks. Oceanic crust is denser than continental crust, so at an ocean–continent boundary the ocean plate SUBDUCTS, making a trench and volcanic mountains. Continent + continent = both too buoyant to sink, so the crust crumples into folded mountains with no volcanoes.</p>\n<p style=\"background:#E6F6EC;border-left:5px solid #1E9E5A;border-radius:8px;padding:8px 10px;margin:10px 0 0\"><b>Example:</b> The Nazca Plate (oceanic) dives under South America (continental). The sinking plate melts, and the magma rises to form the volcanic Andes Mountains.</p>", "items": [{"type": "inline", "stem": "Select the correct answer for each blank.", "text": "When an oceanic plate collides with a continental plate, the {0} plate sinks because it is {1}.", "blanks": [{"options": ["oceanic", "continental"], "answer": 0}, {"options": ["more dense", "less dense"], "answer": 0}], "rationale": "Oceanic crust is thinner but denser, so it sinks beneath the continental plate."}, {"type": "grid", "stem": "What kind of boundary forms each feature? Mark ONE box in each row.", "cols": ["Divergent", "Convergent: subduction", "Convergent: collision", "Transform"], "rows": [{"label": "Andes Mountains (volcanoes)", "answer": 1}, {"label": "Himalayas (folded mountains)", "answer": 2}, {"label": "Mid-Atlantic Ridge", "answer": 0}, {"label": "San Andreas Fault", "answer": 3}, {"label": "Mariana Trench", "answer": 1}], "rationale": "Subduction forms trenches and volcanic mountains. Continental collision forms folded mountains. Plates moving apart form ridges. Plates sliding past each other form transform faults."}, {"type": "mc", "stem": "The Andes have many volcanoes, but the Himalayas have almost none. Which statement BEST explains the difference?", "options": ["The Himalayas are at a divergent boundary where plates move apart.", "The Andes are at a transform boundary where plates slide past each other.", "In the Himalayas both plates are continental and too buoyant to sink, so no plate melts to make magma.", "The Himalayas are older, so their volcanoes have worn away."], "answer": 2, "rationale": "Volcanoes at convergent boundaries need subduction. Continent–continent collisions do not subduct, so they build folded mountains instead."}]}, {"id": "t4", "teks": "8.7A", "topic": "Net Force, Then Acceleration (Written Response)", "title": "Trap #4", "color": "#1B998B", "scenario": "<p class=\"note\" style=\"background:#F3F5F9;border-left-color:#9AA3B2\"><b>Released Item 13 tested:</b> A short constructed response. Two forces act on a cart, and students had to calculate the net force (with direction) and the acceleration, with units.</p>\n<p style=\"background:#FCEAEA;border-left:5px solid #D64545;border-radius:8px;padding:8px 10px;margin:10px 0\"><b>✗ Why students miss it:</b> Students add forces that point in opposite directions, forget the direction, divide the wrong force by the mass, or leave off units. That costs one or both points.</p>\n<p style=\"background:#FFF4C9;border:2px solid #FFC93C;border-radius:8px;padding:10px 12px;font-weight:700;margin:10px 0\">★ The fix: Opposite directions: SUBTRACT. Same direction: ADD. The net force points the way of the bigger force. THEN a = net force ÷ mass. Always write units: N for force, m/s² for acceleration.</p>\n<p style=\"background:#E6F6EC;border-left:5px solid #1E9E5A;border-radius:8px;padding:8px 10px;margin:10px 0 0\"><b>Example:</b> A 10 kg box: 30 N east and 10 N west. Net force = 30 − 10 = 20 N east. a = 20 N ÷ 10 kg = 2 m/s² east.</p>", "items": [{"type": "scr", "stem": "A 25 kg wagon is pulled with a force of 60 N east. Friction acts on it with a force of 35 N west. Find the net force on the wagon and its acceleration. Show your work and include units.", "sample": "Net force = 60 N − 35 N = 25 N east. Acceleration = 25 N ÷ 25 kg = 1 m/s² east.", "rubric": ["2 points: Net force of 25 N east AND acceleration of 1 m/s², with units.", "1 point: Only one of the two values is correct, or units or direction are missing.", "0 points: Incorrect, or added the forces."]}, {"type": "grid", "stem": "What is the acceleration of each object? Mark ONE box in each row.", "cols": ["0 m/s²", "1 m/s²", "2 m/s²", "3 m/s²"], "rows": [{"label": "5 kg: 8 N right, 3 N left", "answer": 1}, {"label": "2 kg: 4 N right, 2 N right", "answer": 3}, {"label": "4 kg: 12 N right, 4 N left", "answer": 2}, {"label": "6 kg: 9 N left, 9 N right", "answer": 0}], "rationale": "(8 − 3) ÷ 5 = 1. (4 + 2) ÷ 2 = 3, because both forces point right. (12 − 4) ÷ 4 = 2. 9 − 9 = 0, so the forces are balanced."}, {"type": "mc", "stem": "A 2 kg skateboard has a 10 N force pushing it forward and a 4 N force pushing backward. Which work is correct?", "options": ["(10 N + 4 N) ÷ 2 kg = 7 m/s² forward", "10 N ÷ 2 kg = 5 m/s² forward", "(10 N − 4 N) ÷ 2 kg = 3 m/s² forward", "(10 N − 4 N) × 2 kg = 12 m/s² forward"], "answer": 2, "rationale": "Subtract the opposite forces to get the net force (6 N), then divide by the mass."}]}, {"id": "t5", "teks": "7.6B", "topic": "Counting Atoms With Coefficients", "title": "Trap #5", "color": "#E4572E", "scenario": "<p class=\"note\" style=\"background:#F3F5F9;border-left-color:#9AA3B2\"><b>Released Item 15 tested:</b> A 2-point drop-down question. Students counted atoms of an element on the reactant side and on the product side of a chemical equation.</p>\n<p style=\"background:#FCEAEA;border-left:5px solid #D64545;border-radius:8px;padding:8px 10px;margin:10px 0\"><b>✗ Why students miss it:</b> Students ignore the big number in front of a formula (the coefficient), apply a subscript to the wrong atom, or forget that a subscript after parentheses multiplies everything inside them.</p>\n<p style=\"background:#FFF4C9;border:2px solid #FFC93C;border-radius:8px;padding:10px 12px;font-weight:700;margin:10px 0\">★ The fix: Coefficient × subscript = number of atoms. The coefficient multiplies EVERY atom in that formula. A subscript belongs only to the atom (or the group in parentheses) right before it. No subscript means 1.</p>\n<p style=\"background:#E6F6EC;border-left:5px solid #1E9E5A;border-radius:8px;padding:8px 10px;margin:10px 0 0\"><b>Example:</b> 2H₂O: H = 2 × 2 = 4 and O = 2 × 1 = 2. Ca(OH)₂: Ca = 1, O = 1 × 2 = 2, H = 1 × 2 = 2.</p>", "items": [{"type": "inline", "stem": "Select the correct answer for each blank.", "text": "The formula 3CO₂ contains {0} oxygen atoms and {1} carbon atoms.", "blanks": [{"options": ["2", "3", "6", "9"], "answer": 2}, {"options": ["1", "3", "6"], "answer": 1}], "rationale": "The coefficient 3 multiplies everything: O = 3 × 2 = 6 and C = 3 × 1 = 3."}, {"type": "grid", "stem": "How many HYDROGEN atoms are shown? Mark ONE box in each row.", "cols": ["2", "4", "12"], "rows": [{"label": "2H₂O", "answer": 1}, {"label": "NH₄Cl", "answer": 1}, {"label": "Ca(OH)₂", "answer": 0}, {"label": "3CH₄", "answer": 2}], "rationale": "2H₂O: 2 × 2 = 4. NH₄Cl: 4. Ca(OH)₂: the 2 multiplies the H inside the parentheses, so 2. 3CH₄: 3 × 4 = 12."}, {"type": "mc", "stem": "How many atoms in all are in one unit of aluminum sulfate, Al₂(SO₄)₃?", "options": ["9", "10", "17", "20"], "answer": 2, "rationale": "Al = 2. S = 1 × 3 = 3. O = 4 × 3 = 12. Total = 2 + 3 + 12 = 17."}]}, {"id": "t6", "teks": "7.6C", "topic": "Evidence of a Chemical Change (Part A / Part B)", "title": "Trap #6", "color": "#7B4FD6", "scenario": "<p class=\"note\" style=\"background:#F3F5F9;border-left-color:#9AA3B2\"><b>Released Item 16 tested:</b> A two-part question about a reaction with vinegar. Part A asked for the evidence of a chemical change. Part B asked why it is a chemical change.</p>\n<p style=\"background:#FCEAEA;border-left:5px solid #D64545;border-radius:8px;padding:8px 10px;margin:10px 0\"><b>✗ Why students miss it:</b> Students think any bubbles mean boiling, call the change physical, or choose “energy was released” when the data show no temperature change. The key idea is a NEW substance.</p>\n<p style=\"background:#FFF4C9;border:2px solid #FFC93C;border-radius:8px;padding:10px 12px;font-weight:700;margin:10px 0\">★ The fix: Chemical change = a NEW substance forms. Evidence: gas bubbles (when nothing is heated), a precipitate (a new solid), a color change, or a temperature change without outside heating or cooling. Boiling, melting, dissolving and changing shape are PHYSICAL.</p>\n<p style=\"background:#E6F6EC;border-left:5px solid #1E9E5A;border-radius:8px;padding:8px 10px;margin:10px 0 0\"><b>Example:</b> Bubbles in boiling water are still water (H₂O gas), so that is physical. Bubbles from baking soda and vinegar at room temperature are carbon dioxide, a new substance, so that is chemical.</p>", "items": [{"type": "grid", "stem": "Is each change chemical or physical? Mark ONE box in each row.", "cols": ["Chemical", "Physical"], "rows": [{"label": "Water boils and bubbles form.", "answer": 1}, {"label": "Baking soda and vinegar fizz at room temperature.", "answer": 0}, {"label": "Two clear liquids are mixed and a yellow solid forms.", "answer": 0}, {"label": "Sugar dissolves in hot tea.", "answer": 1}, {"label": "An iron nail turns reddish-brown over time.", "answer": 0}], "rationale": "Gas from a reaction, a new solid (precipitate) and rust are new substances. Boiling and dissolving do not make new substances."}, {"type": "multi", "select": 2, "stem": "A student drops an antacid tablet into room-temperature water. Bubbles form, and the water temperature drops from 22 °C to 18 °C. Nothing was heated or cooled. Which TWO observations are evidence of a chemical change?", "options": ["The water is still a liquid.", "The tablet gets smaller.", "The temperature changes without heating or cooling.", "Gas bubbles form without heating.", "The tablet was a solid at the start."], "answers": [2, 3], "rationale": "Gas production and a temperature change with no outside heating or cooling are evidence of a chemical change. A shrinking tablet alone could just be dissolving."}, {"type": "mc", "stem": "Why are the bubbles in boiling water NOT evidence of a chemical change?", "options": ["The bubbles are a new gas that formed from the heat.", "Bubbles only show a chemical change in solids.", "Any change that involves heat is a chemical change.", "The bubbles are water vapor, which is still H₂O, so no new substance forms."], "answer": 3, "rationale": "Boiling changes the state of water, not its identity. No new substance forms, so it is a physical change."}]}, {"id": "t7", "teks": "8.7B", "topic": "All Three Laws in a Rocket Launch", "title": "Trap #7", "color": "#3A3E8C", "scenario": "<p class=\"note\" style=\"background:#F3F5F9;border-left-color:#9AA3B2\"><b>Released Item 18 tested:</b> A water-propelled rocket launch. Students had to choose the statement that correctly describes the forces and the rocket’s inertia as water shoots out.</p>\n<p style=\"background:#FCEAEA;border-left:5px solid #D64545;border-radius:8px;padding:8px 10px;margin:10px 0\"><b>✗ Why students miss it:</b> Students pick “the forces stay balanced” (they can’t be, because the rocket accelerates) or “the rocket gains inertia” (it LOSES mass, so it loses inertia).</p>\n<p style=\"background:#FFF4C9;border:2px solid #FFC93C;border-radius:8px;padding:10px 12px;font-weight:700;margin:10px 0\">★ The fix: To speed up, the forces must be UNBALANCED (thrust &gt; weight). The water pushed down pushes the rocket up (3rd law). As the rocket loses mass, it has LESS inertia, so the same thrust gives MORE acceleration (1st and 2nd laws).</p>\n<p style=\"background:#E6F6EC;border-left:5px solid #1E9E5A;border-radius:8px;padding:8px 10px;margin:10px 0 0\"><b>Example:</b> A water rocket sits on the pad (balanced forces, 1st law). The valve opens: water goes down, the rocket goes up (3rd law). Thrust is greater than weight, so it accelerates up (2nd law). As water empties, mass drops, so acceleration increases.</p>", "items": [{"type": "grid", "stem": "Which of Newton’s laws BEST explains each event? Mark ONE box in each row.", "cols": ["1st law", "2nd law", "3rd law"], "rows": [{"label": "Water is pushed down, and the rocket is pushed up.", "answer": 2}, {"label": "The rocket accelerates faster as the water empties out.", "answer": 1}, {"label": "The rocket stays on the pad until the valve is released.", "answer": 0}, {"label": "Thrust is greater than weight, so the rocket speeds up.", "answer": 1}], "rationale": "Action and reaction forces are the 3rd law. A change in acceleration from a force or mass change is the 2nd law. Staying at rest until a force acts is the 1st law."}, {"type": "inline", "stem": "Select the correct answer for each blank.", "text": "At liftoff, the forces on the rocket are {0}. As water leaves, the rocket’s mass and inertia {1}.", "blanks": [{"options": ["balanced", "unbalanced"], "answer": 1}, {"options": ["increase", "decrease", "stay the same"], "answer": 1}], "rationale": "An object only speeds up when the forces are unbalanced. Losing water means losing mass, so inertia decreases."}, {"type": "mc", "stem": "A drone hovers in one place in the air. Its upward thrust equals its weight. Which statement is correct?", "options": ["The drone has no inertia while it hovers.", "The forces are balanced, so the net force is 0 N and the drone does not accelerate.", "The forces are unbalanced upward, so the drone stays in place.", "No forces act on the drone while it hovers."], "answer": 1, "rationale": "Equal and opposite forces on one object are balanced. The net force is zero, so the drone’s motion doesn’t change."}]}, {"id": "t8", "teks": "8.10A", "topic": "Sunlight and Global Air Movement (All-or-Nothing)", "title": "Trap #8", "color": "#0F8FC7", "scenario": "<p class=\"note\" style=\"background:#F3F5F9;border-left-color:#9AA3B2\"><b>Released Item 23 tested:</b> A drag-and-drop question worth 1 point only if EVERY part was correct. Students explained why the equator gets more direct sunlight than 30°N and 30°S, and which way the air moves.</p>\n<p style=\"background:#FCEAEA;border-left:5px solid #D64545;border-radius:8px;padding:8px 10px;margin:10px 0\"><b>✗ Why students miss it:</b> One wrong piece means 0 points. Students flip the direction of air movement or mix up direct and indirect sunlight. Many think warm air moves toward cold air at the surface.</p>\n<p style=\"background:#FFF4C9;border:2px solid #FFC93C;border-radius:8px;padding:10px 12px;font-weight:700;margin:10px 0\">★ The fix: The equator gets the MOST DIRECT sunlight, so air there is heated, rises and makes LOW pressure. At about 30° the air sinks and makes HIGH pressure. At the surface, cooler air moves from 30° TOWARD the equator (from high to low pressure). These are the trade winds.</p>\n<p style=\"background:#E6F6EC;border-left:5px solid #1E9E5A;border-radius:8px;padding:8px 10px;margin:10px 0 0\"><b>Example:</b> Think of a hot-air balloon: heated air rises at the equator. Air has to fill the space, so cooler surface air from 30° flows in toward the equator.</p>", "items": [{"type": "inline", "stem": "Select the correct answer for each blank.", "text": "The equator receives {0} direct sunlight than 30°N, so the air at the equator {1}.", "blanks": [{"options": ["more", "less"], "answer": 0}, {"options": ["rises", "sinks"], "answer": 0}], "rationale": "Sunlight hits the equator most directly, which heats the air. Warm air is less dense, so it rises."}, {"type": "grid", "stem": "Does each statement describe the EQUATOR or 30° LATITUDE? Mark ONE box in each row.", "cols": ["Equator (0°)", "30° N or S"], "rows": [{"label": "Receives the most direct sunlight", "answer": 0}, {"label": "Air sinks, making high pressure", "answer": 1}, {"label": "Air rises, making low pressure and lots of rain", "answer": 0}, {"label": "Dry climates and many deserts", "answer": 1}], "rationale": "Rising air at the equator cools and makes clouds and rain. Sinking air near 30° is dry, which is why many deserts are found there."}, {"type": "mc", "stem": "Near Earth’s surface, which way does air move between 30°N and the equator?", "options": ["It does not move because the pressure is equal", "Toward the equator, from high pressure to low pressure", "Toward 30°N, from low pressure to high pressure", "Straight up from 30°N"], "answer": 1, "rationale": "Air at the surface flows from high pressure (30°) to low pressure (the equator)."}]}, {"id": "t9", "teks": "8.13C", "topic": "Which Variation Is Most Fit, and WHY (Written Response)", "title": "Trap #9", "color": "#E09F1F", "scenario": "<p class=\"note\" style=\"background:#F3F5F9;border-left-color:#9AA3B2\"><b>Released Item 24 tested:</b> A short constructed response about mice with different fur colors. Students had to name the most fit mouse AND explain why.</p>\n<p style=\"background:#FCEAEA;border-left:5px solid #D64545;border-radius:8px;padding:8px 10px;margin:10px 0\"><b>✗ Why students miss it:</b> Students answer only half the question (they name the mouse but don’t explain), think “fittest” means strongest or fastest, or say the animal changes its color in order to survive.</p>\n<p style=\"background:#FFF4C9;border:2px solid #FFC93C;border-radius:8px;padding:10px 12px;font-weight:700;margin:10px 0\">★ The fix: “Fit” means MOST LIKELY TO SURVIVE AND REPRODUCE in THAT environment. A full answer has 2 parts: (1) name the variation and (2) explain how it helps in that specific environment. Individuals don’t change; the trait becomes more common over generations.</p>\n<p style=\"background:#E6F6EC;border-left:5px solid #1E9E5A;border-radius:8px;padding:8px 10px;margin:10px 0 0\"><b>Example:</b> On light sand, the light-colored lizard is most fit (part 1) because it blends in, so predators are less likely to see and eat it. It survives to reproduce and pass on the trait (part 2).</p>", "items": [{"type": "scr", "stem": "Beetles that live on dark volcanic soil can be green, brown or black. Birds eat the beetles they can see. Which beetle is most fit for this environment? Explain why.", "sample": "The black beetle is most fit. It blends in with the dark volcanic soil, so birds are less likely to see and eat it. More black beetles survive to reproduce and pass on their color.", "rubric": ["2 points: Names the black beetle AND explains that it blends in with the dark soil so birds are less likely to eat it.", "1 point: Names the black beetle with no explanation, or explains camouflage but names the wrong beetle.", "0 points: Incorrect, or says the beetles change color to survive."]}, {"type": "mc", "stem": "In biology, which statement BEST describes the “fittest” organism?", "options": ["The largest one in the population", "The strongest one in the population", "The fastest one in the population", "The one most likely to survive and reproduce in its environment"], "answer": 3, "rationale": "Fitness depends on the environment. A trait that helps in one place can hurt in another."}, {"type": "grid", "stem": "Is each trait an ADVANTAGE or a DISADVANTAGE in the environment described? Mark ONE box in each row.", "cols": ["Advantage", "Disadvantage"], "rows": [{"label": "White fur on a fox in the snowy Arctic", "answer": 0}, {"label": "Thick fur on a rabbit in a hot desert", "answer": 1}, {"label": "A long neck where food grows high in trees", "answer": 0}, {"label": "Bright red color on a non-poisonous frog living on brown leaves", "answer": 1}], "rationale": "White fur hides the fox in snow. Thick fur overheats a desert rabbit. A long neck reaches high food. A bright frog stands out to predators and has no poison to protect it."}]}, {"id": "t10", "teks": "8.6E", "topic": "Finding a Missing Mass", "title": "Trap #10", "color": "#4E9F3D", "scenario": "<p class=\"note\" style=\"background:#F3F5F9;border-left-color:#9AA3B2\"><b>Released Item 26 tested:</b> A chemical equation with the masses of some substances given. Students had to find the mass of one reactant using conservation of mass.</p>\n<p style=\"background:#FCEAEA;border-left:5px solid #D64545;border-radius:8px;padding:8px 10px;margin:10px 0\"><b>✗ Why students miss it:</b> Students treat a coefficient (like the 2 in 2HCl) as grams, use the total mass as the answer, or add when they should subtract.</p>\n<p style=\"background:#FFF4C9;border:2px solid #FFC93C;border-radius:8px;padding:10px 12px;font-weight:700;margin:10px 0\">★ The fix: Total mass of reactants = total mass of products. Add up the side you know, then SUBTRACT the masses you already have. Coefficients count particles, not grams. Ignore them when masses are given.</p>\n<p style=\"background:#E6F6EC;border-left:5px solid #1E9E5A;border-radius:8px;padding:8px 10px;margin:10px 0 0\"><b>Example:</b> A + B → C + D. A = 5 g, C = 6 g, D = 3 g. Products = 6 + 3 = 9 g, so reactants = 9 g. B = 9 − 5 = 4 g.</p>", "items": [{"type": "mc", "stem": "12 g of magnesium reacts completely with oxygen and forms 20 g of magnesium oxide. What mass of oxygen reacted?", "options": ["8 g", "12 g", "20 g", "32 g"], "answer": 0, "rationale": "Reactants = products: 12 g + oxygen = 20 g, so oxygen = 20 − 12 = 8 g."}, {"type": "grid", "stem": "Find the missing mass in each reaction. Mark ONE box in each row.", "cols": ["6 g", "10 g", "16 g"], "rows": [{"label": "10 g of A + 6 g of B → ___ g of C", "answer": 2}, {"label": "9 g of A + ___ g of B → 15 g of C", "answer": 0}, {"label": "___ g of A + 4 g of B → 14 g of C", "answer": 1}], "rationale": "10 + 6 = 16 g. 15 − 9 = 6 g. 14 − 4 = 10 g."}, {"type": "inline", "stem": "Select the correct answer for each blank.", "text": "5 g of baking soda reacts with 50 g of vinegar in a SEALED bag. The mass after the reaction is {0}. If the same reaction happens in an OPEN cup, the measured mass will be {1}.", "blanks": [{"options": ["less than 55 g", "55 g", "more than 55 g"], "answer": 1}, {"options": ["less than 55 g", "55 g", "more than 55 g"], "answer": 0}], "rationale": "In a sealed bag, no atoms can leave, so the mass stays 55 g. In an open cup, carbon dioxide gas escapes, so the scale reads less."}]}]};
+const TYPE = {
+  inline:{name:"INLINE CHOICE",color:"#2D6CDF",tip:"<b>Tip:</b> Read the whole sentence first. Then check that it makes sense with your choices filled in."},
+  grid:{name:"MATCH TABLE GRID",color:"#7B4FD6",tip:"<b>Tip:</b> Go one row at a time and choose ONE box in each row. Use the fix on every row."},
+  multi:{name:"MULTISELECT",color:"#E4572E",tip:"<b>Tip:</b> Choose exactly the number asked for. All of your choices have to be correct to earn the point."},
+  mc:{name:"MULTIPLE CHOICE",color:"#16233F",tip:"<b>Tip:</b> Cross out the choices you know are wrong first."},
+  scr:{name:"SHORT CONSTRUCTED RESPONSE",color:"#1B998B",tip:"<b>Tip:</b> Answer every part of the question in complete sentences, and use the fix."}
+};
+const MAX = {inline:2,grid:2,multi:1,mc:1,scr:2};
+const LET = "ABCDEFGH";
+let order=[], idx=0, qn=1, results=[], name="";
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function buildPicks(){
+  const box=$("#picks"); box.innerHTML="";
+  DATA.clusters.forEach((c,i)=>{
+    const l=document.createElement("label"); l.className="pick sel";
+    l.innerHTML=`<input type="checkbox" checked data-i="${i}"><span class="tk">${c.teks}</span><span>${esc(c.topic)}</span>`;
+    l.querySelector("input").addEventListener("change",e=>l.classList.toggle("sel",e.target.checked));
+    box.appendChild(l);
+  });
+}
+function setAll(v){document.querySelectorAll("#picks input").forEach(x=>{x.checked=v;x.closest(".pick").classList.toggle("sel",v)})}
+$("#all").onclick=()=>setAll(true);
+$("#none").onclick=()=>setAll(false);
+
+$("#go").onclick=()=>{
+  name=$("#nm").value.trim();
+  const chosen=[...document.querySelectorAll("#picks input")].filter(x=>x.checked).map(x=>+x.dataset.i);
+  if(name.split(/\s+/).length<2){ $("#starterr").textContent="Please type your first AND last name."; return; }
+  if(!chosen.length){ $("#starterr").textContent="Pick at least one trap."; return; }
+  $("#starterr").textContent="";
+  order=chosen; idx=0; qn=1; results=[];
+  show("s-cluster"); renderCluster();
+};
+
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
+
+function renderCluster(){
+  const c=DATA.clusters[order[idx]];
+  document.documentElement.style.setProperty("--accent",c.color);
+  $("#prog").textContent=`Trap ${idx+1} of ${order.length}`;
+  $("#c-teks").textContent="TEKS "+c.teks;
+  $("#c-title").textContent=c.title;
+  $("#c-topic").textContent=c.topic;
+  $("#c-range").textContent=`${qn}–${qn+c.items.length-1}`;
+  $("#c-scn").innerHTML=c.scenario;
+  const qs=$("#c-qs"); qs.innerHTML="";
+  c.items.forEach((it,k)=>{
+    const t=TYPE[it.type], n=qn+k;
+    const d=document.createElement("div"); d.className="card q"; d.dataset.k=k;
+    let h=`<div class="qtop"><span class="qnum">${n}</span><span class="qtype" style="background:${t.color}">${t.name}</span><span class="qpts">${MAX[it.type]} pt${MAX[it.type]>1?"s":""}${it.type==="scr"?" • teacher scored":""}</span></div><div class="tip">${t.tip}</div><div class="stem">${esc(it.stem)}</div>`;
+    if(it.type==="inline"){
+      let s=esc(it.text);
+      it.blanks.forEach((b,j)=>{
+        const opts=b.options.map((o,m)=>`<option value="${m}">${esc(o)}</option>`).join("");
+        s=s.replace(`{${j}}`,`<select class="dd" data-j="${j}"><option value="">Select…</option>${opts}</select>`);
+      });
+      h+=`<div class="sentence">${s}</div>`;
+    } else if(it.type==="grid"){
+      h+=`<table class="grid"><tr><th></th>${it.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>`;
+      it.rows.forEach((r,ri)=>{
+        h+=`<tr><td>${esc(r.label)}</td>${it.cols.map((c,ci)=>`<td data-r="${ri}" data-c="${ci}"><input type="radio" name="g${n}-${ri}" value="${ci}" aria-label="${esc(r.label)}: ${esc(c)}"></td>`).join("")}</tr>`;
+      });
+      h+=`</table>`;
+    } else if(it.type==="mc"||it.type==="multi"){
+      const ty=it.type==="mc"?"radio":"checkbox";
+      it.options.forEach((o,m)=>{h+=`<label class="opt" data-m="${m}"><input type="${ty}" name="o${n}" value="${m}"><span class="let">${LET[m]}</span><span>${esc(o)}</span></label>`});
+    } else if(it.type==="scr"){
+      h+=`<textarea class="scr" placeholder="Type your answer here in complete sentences…"></textarea><div class="count">0 words</div>`;
+    }
+    h+=`<div class="fb"></div>`;
+    d.innerHTML=h; qs.appendChild(d);
+    if(it.type==="multi"){
+      d.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{
+        const on=[...d.querySelectorAll("input:checked")];
+        if(on.length>it.select){inp.checked=false;$("#cerr").textContent=`Question ${n}: choose only ${it.select}.`;}
+        d.querySelectorAll(".opt").forEach(o=>o.classList.toggle("sel",o.querySelector("input").checked));
+      }));
+    }
+    if(it.type==="mc"){
+      d.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>d.querySelectorAll(".opt").forEach(o=>o.classList.toggle("sel",o.querySelector("input").checked))));
+    }
+    if(it.type==="scr"){
+      const ta=d.querySelector("textarea"), ct=d.querySelector(".count");
+      ta.addEventListener("input",()=>{const w=ta.value.trim().split(/\s+/).filter(Boolean).length;ct.textContent=w+" word"+(w===1?"":"s")});
+    }
+  });
+  $("#cerr").textContent=""; $("#chip").style.display="none";
+  $("#check").style.display=""; $("#next").style.display="none";
+  $("#next").textContent= idx===order.length-1 ? "See My Results →" : "Next Trap →";
+}
+
+function answered(it,d){
+  if(it.type==="inline") return [...d.querySelectorAll("select")].every(s=>s.value!=="");
+  if(it.type==="grid") return it.rows.every((r,ri)=>d.querySelector(`input[name$="-${ri}"]:checked`));
+  if(it.type==="mc") return !!d.querySelector("input:checked");
+  if(it.type==="multi") return d.querySelectorAll("input:checked").length===it.select;
+  if(it.type==="scr") return d.querySelector("textarea").value.trim().split(/\s+/).filter(Boolean).length>=8;
+}
+function partial(correct,total){ return correct===total?2:(total>1&&correct===total-1?1:0); }
+
+$("#check").onclick=()=>{
+  const c=DATA.clusters[order[idx]];
+  const cards=[...document.querySelectorAll("#c-qs .q")];
+  for(let k=0;k<c.items.length;k++){
+    if(!answered(c.items[k],cards[k])){
+      const it=c.items[k];
+      $("#cerr").textContent=`Finish question ${qn+k} first.`+(it.type==="scr"?" Write at least one full sentence.":it.type==="multi"?` Choose exactly ${it.select}.`:"");
+      cards[k].scrollIntoView({behavior:"smooth",block:"center"}); return;
+    }
+  }
+  $("#cerr").textContent="";
+  let got=0,max=0; const scr=[];
+  c.items.forEach((it,k)=>{
+    const d=cards[k], fb=d.querySelector(".fb"); let p=0;
+    d.querySelectorAll("input,select,textarea").forEach(x=>x.disabled=true);
+    if(it.type==="inline"){
+      let ok=0; d.querySelectorAll("select").forEach(s=>{const b=it.blanks[+s.dataset.j];const good=+s.value===b.answer;ok+=good;s.classList.add(good?"ok":"no")});
+      p=partial(ok,it.blanks.length);
+      if(p<2) fb.dataset.extra="Correct: "+it.blanks.map(b=>"“"+b.options[b.answer]+"”").join(" and ");
+    } else if(it.type==="grid"){
+      let ok=0; it.rows.forEach((r,ri)=>{const ch=d.querySelector(`input[name$="-${ri}"]:checked`);const v=+ch.value;const td=ch.closest("td");if(v===r.answer){ok++;td.classList.add("ok")}else{td.classList.add("no");d.querySelector(`td[data-r="${ri}"][data-c="${r.answer}"]`).classList.add("key")}});
+      p=partial(ok,it.rows.length);
+    } else if(it.type==="mc"){
+      const v=+d.querySelector("input:checked").value; p=v===it.answer?1:0;
+      d.querySelectorAll(".opt").forEach(o=>{const m=+o.dataset.m;if(m===v)o.classList.add(m===it.answer?"ok":"no");else if(m===it.answer)o.classList.add("key")});
+    } else if(it.type==="multi"){
+      const vs=[...d.querySelectorAll("input:checked")].map(x=>+x.value);
+      p=(vs.length===it.answers.length&&vs.every(v=>it.answers.includes(v)))?1:0;
+      d.querySelectorAll(".opt").forEach(o=>{const m=+o.dataset.m;if(vs.includes(m))o.classList.add(it.answers.includes(m)?"ok":"no");else if(it.answers.includes(m))o.classList.add("key")});
+    }
+    if(it.type==="scr"){
+      const txt=d.querySelector("textarea").value.trim();
+      scr.push({n:qn+k,stem:it.stem,txt});
+      fb.className="fb show scr";
+      fb.innerHTML=`<div class="h">✎ Compare your answer to this sample:</div>${esc(it.sample)}<ul>${it.rubric.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`;
+    } else {
+      got+=p; max+=MAX[it.type];
+      const full=p===MAX[it.type];
+      fb.className="fb show "+(full?"ok":(p>0?"part":"no"));
+      fb.innerHTML=`<div class="h">${full?"✓ Correct!":p>0?"◐ Partly correct: "+p+" of "+MAX[it.type]+" points":"✗ Not quite"}</div>${fb.dataset.extra?"<div><b>"+esc(fb.dataset.extra)+"</b></div>":""}${esc(it.rationale)}`;
+    }
+  });
+  results.push({teks:c.teks,topic:c.topic,got,max,scr});
+  $("#chip").textContent=`Trap score: ${got} / ${max}`; $("#chip").style.display="inline-block";
+  $("#check").style.display="none"; $("#next").style.display="";
+};
+
+$("#next").onclick=()=>{
+  qn+=DATA.clusters[order[idx]].items.length; idx++;
+  if(idx<order.length){ renderCluster(); window.scrollTo(0,0); } else finish();
+};
+
+function finish(){
+  document.documentElement.style.setProperty("--accent","#13A89E");
+  $("#prog").textContent="Finished";
+  const got=results.reduce((a,r)=>a+r.got,0), max=results.reduce((a,r)=>a+r.max,0);
+  const pct=max?Math.round(100*got/max):0;
+  $("#e-name").textContent=name;
+  $("#e-date").textContent=new Date().toLocaleDateString("en-US",{weekday:"short",month:"long",day:"numeric",year:"numeric"});
+  $("#e-count").textContent=results.length;
+  const col=pct>=80?"#1E9E5A":pct>=60?"#E0A800":"#D64545";
+  $("#e-ring").style.background=`conic-gradient(${col} ${pct*3.6}deg,#E7EBF2 0)`;
+  $("#e-ring").innerHTML=`<div style="background:#fff;width:92px;height:92px;border-radius:50%;display:grid;place-items:center">${pct}%</div>`;
+  $("#e-pts").textContent=`${got} / ${max} points`;
+  const allscr=results.flatMap(r=>r.scr);
+  $("#e-scrnote").textContent=allscr.length?`+ ${allscr.length} written response${allscr.length>1?"s":""} for your teacher to score`:"";
+  $("#e-rows").innerHTML=results.map(r=>{const p=r.max?Math.round(100*r.got/r.max):0;return `<tr><td><b>${r.teks}</b></td><td>${esc(r.topic)}</td><td>${r.got} / ${r.max}</td><td><div class="bar"><i style="width:${p}%;background:${p>=80?"#1E9E5A":p>=60?"#E0A800":"#D64545"}"></i></div></td></tr>`}).join("");
+  $("#e-scrwrap").style.display=allscr.length?"":"none";
+  $("#e-scr").innerHTML=allscr.map(s=>`<div class="s"><b>Q${s.n}.</b> ${esc(s.txt)}</div>`).join("");
+  show("s-end");
+}
+$("#again").onclick=()=>{show("s-start");$("#prog").textContent=""};
+buildPicks();
+</script>
+</body>
+</html>
