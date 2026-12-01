@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Across the Atlantic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: storybook voyage, serious history told to 13-year-olds
+IDEA: an 1850s emigrant's travel papers and ship's log
+PICTURE: a steamship crossing from Bremen to New York that tracks progress
+COLOUR + TYPE: deep Atlantic teal, white paper, signal red; IM Fell English + Source Sans 3
+LAYOUT: sea band with the voyage strip, then one paper card per step */
+:root{color-scheme:light dark;--bg:light-dark(#e9f0f1,#081a1f);--paper:light-dark(#fff,#10282f);--ink:light-dark(#14212a,#e6eef0);--mute:light-dark(#4b5e67,#9fb6bc);--line:light-dark(#d3dfe2,#24434b);--soft:light-dark(#f2f7f8,#0c2228);--sea:#0f4c5c;--sea2:#16697a;--red:#c8323f;--gold:#e9b44c;--ok:#1d7a4c;--okbg:light-dark(#e3f4ea,#12352a);--badbg:light-dark(#fbe6e8,#3a1a1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(26px,4vw,36px)}h3{font-size:22px}
+.sea{background:linear-gradient(180deg,var(--sea),#0b3a47);color:#fff;padding:18px max(4vw,14px) 0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;max-width:980px;margin:0 auto}
+.top b{font-family:"IM Fell English",serif;font-weight:400;font-size:24px}
+.top span{font-size:14px;opacity:.85}
+.voy{max-width:980px;margin:4px auto 0;height:110px}.voy svg{width:100%;height:100%;display:block}
+#ship{transition:transform 1.1s ease}
+@media(prefers-reduced-motion:reduce){#ship{transition:none}.shake{animation:none!important}}
+main{max-width:820px;margin:0 auto;padding:22px max(4vw,14px) 60px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,36px);box-shadow:0 10px 30px -18px rgba(0,30,40,.45)}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--red);margin-bottom:6px}
+.mute{color:var(--mute)}.small{font-size:14px}
+p{margin:0 0 .9em}
+.btn{font:inherit;font-weight:700;min-height:48px;padding:10px 22px;border-radius:10px;border:0;background:var(--sea);color:#fff;cursor:pointer;margin-top:12px}
+.btn:hover:not(:disabled){background:var(--sea2)}.btn:disabled{background:light-dark(#b8c6ca,#2c464d);color:light-dark(#4d5f66,#a4b8bd);cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,textarea{font:inherit;font-size:17px;width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+textarea{min-height:170px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.pick{text-align:left;font:inherit;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;min-height:48px}
+.pick:hover:not(:disabled){border-color:var(--sea2)}.pick.on{border-color:var(--sea);background:light-dark(#e2f0f3,#123a44)}
+.pick b{display:block;font-size:18px}
+.choice{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0;cursor:pointer;min-height:48px}
+.choice:hover:not(:disabled){border-color:var(--sea2)}
+.choice.right{background:var(--okbg);border-color:var(--ok)}.choice.wrong{background:var(--badbg);border-color:var(--red)}.choice.sel{border-color:var(--sea);background:light-dark(#dcecef,#143e48)}
+.choice:disabled{cursor:not-allowed}
+.lt{display:inline-block;width:28px;font-weight:700;color:var(--sea2)}
+.fb{border-radius:10px;padding:12px 16px;margin-top:12px}.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
+.doc{background:var(--soft);border-left:5px solid var(--sea);border-radius:0 10px 10px 0;padding:16px 20px;font-size:18px}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;font-weight:600;color:var(--sea2);min-height:32px}
+details .rd{font-size:15px;margin:10px 0}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin-top:14px}
+.bin{font:inherit;color:var(--ink);text-align:left;background:var(--soft);border:2px dashed var(--line);border-radius:12px;padding:10px;min-height:110px;cursor:pointer}
+.bin b{display:block;margin-bottom:6px}.bin.ready{border-color:var(--sea2);border-style:solid}
+.chip{display:inline-block;font:inherit;font-size:15px;padding:8px 12px;margin:4px;border-radius:8px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-height:40px;text-align:left}
+.chip.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}.chip.done{border-color:var(--ok);background:var(--okbg);cursor:default}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.letter{font-family:"IM Fell English",serif;font-size:19px;background:light-dark(#fffdf6,#162f35);border:1px solid var(--line);padding:18px 20px;border-radius:6px}
+.sent{cursor:pointer;border-radius:4px;padding:1px 2px}.sent.on{background:light-dark(#ffe9a8,#5c4a12)}
+.meter{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ok);transition:width .5s}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
+.stim{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.cert{border:3px double var(--sea);background:light-dark(#fff,#0f2a31)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:14px 0}
+.stats div{background:var(--soft);border-radius:10px;padding:10px 12px}.stats b{display:block;font-size:24px;font-family:"IM Fell English",serif;font-weight:400}
+.wc{font-size:14px;margin-top:6px}
+.portrait{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--sea);color:#fff;font-family:"IM Fell English",serif;font-size:22px;float:right;margin-left:8px}
+</style></head><body>
+<header class="sea">
+ <div class="top"><b>Across the Atlantic</b><span id="who">German Immigration · 1840–1890</span></div>
+ <div class="voy"><svg viewBox="0 0 1000 110" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Voyage progress">
+  <defs><pattern id="wv" width="40" height="10" patternUnits="userSpaceOnUse"><path d="M0 5 Q10 0 20 5 T40 5" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/></pattern></defs>
+  <rect x="0" y="70" width="1000" height="40" fill="url(#wv)"/>
+  <path d="M0 110 L0 50 Q30 40 55 52 Q80 44 95 60 L110 74 L110 110Z" fill="#2f7a5a"/><path d="M0 110 L0 50 Q30 40 55 52" fill="none" stroke="#4fa37b" stroke-width="3"/>
+  <path d="M1000 110 L1000 46 Q970 38 948 50 Q925 42 905 58 L890 74 L890 110Z" fill="#2f7a5a"/>
+  <rect x="930" y="30" width="6" height="22" fill="#e9eef0"/><rect x="942" y="22" width="8" height="30" fill="#e9eef0"/><rect x="956" y="34" width="6" height="18" fill="#e9eef0"/>
+  <text x="8" y="100" fill="#fff" font-size="15" font-family="Source Sans 3">Bremen</text>
+  <text x="992" y="100" fill="#fff" font-size="15" font-family="Source Sans 3" text-anchor="end">New York</text>
+  <path id="trail" d="M110 80 L110 80" stroke="rgba(233,180,76,.7)" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+  <g id="ship" transform="translate(110 0)">
+   <path d="M-46 66 L46 66 L36 84 L-38 84Z" fill="#1b1f23"/><path d="M-38 80 L36 80" stroke="#c8323f" stroke-width="4"/>
+   <rect x="-28" y="54" width="52" height="12" fill="#f4f1ea"/>
+   <rect x="-10" y="34" width="10" height="20" fill="#e9b44c"/><rect x="-10" y="34" width="10" height="5" fill="#1b1f23"/>
+   <line x1="22" y1="16" x2="22" y2="54" stroke="#f4f1ea" stroke-width="2.5"/><path d="M24 20 L40 46 L24 46Z" fill="#f4f1ea" opacity=".9"/>
+   <circle cx="-14" cy="26" r="5" fill="rgba(255,255,255,.35)"/><circle cx="-20" cy="16" r="7" fill="rgba(255,255,255,.22)"/>
+  </g>
+ </svg></div>
+</header>
+<main><div id="app" class="card">Loading…</div></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toFixed(2);
+let timers=[];
+const every=(fn,ms)=>{const t=setInterval(fn,ms);timers.push(t);return t};
+const clearT=()=>{timers.forEach(t=>clearInterval(t));timers=[]};
+
+/* ---------- DATA ---------- */
+const CHARS={
+ johann:{name:"Johann Weber",first:"Johann",ini:"J",from:"Württemberg",year:1847,age:19,story:"Your grandfather’s farm was split between his sons, then split again between their sons. Your share is three narrow strips of land, too small to feed a family. Last fall the potatoes rotted in the ground, and bread now costs twice what it did."},
+ anna:{name:"Anna Krüger",first:"Anna",ini:"A",from:"Silesia, Prussia",year:1852,age:22,story:"Your family has woven linen by hand for generations. Now factories make cloth by machine, faster and cheaper. Every year the merchants pay you less for the same bolt of cloth, and your loom sits quiet for weeks."},
+ friedrich:{name:"Friedrich Hahn",first:"Friedrich",ini:"F",from:"Baden",year:1849,age:24,story:"You joined the revolution of 1848, demanding a constitution, free speech, and a united Germany. In 1849 Prussian troops crushed the uprising in Baden. Your name is on a list of rebels, and soldiers are searching the villages."},
+ maria:{name:"Maria Hoffmann",first:"Maria",ini:"M",from:"Westphalia, Prussia",year:1874,age:20,story:"Your parish priest was fined and then jailed for breaking Prussia’s new laws against the Catholic Church. Your brother faces years of army service. A cousin in Cincinnati writes that there is work, and Catholic churches on every corner."}
+};
+const DESTS={
+ milwaukee:{n:"Milwaukee, Wisconsin",d:"Breweries, tanneries, and factories along Lake Michigan. So many Germans live here that it is nicknamed the “German Athens of America.”"},
+ cincinnati:{n:"Cincinnati, Ohio",d:"Germans fill the Over-the-Rhine neighborhood. Meatpacking plants hire thousands; the city is nicknamed “Porkopolis.”"},
+ stlouis:{n:"St. Louis, Missouri",d:"A busy Mississippi River port with German breweries and shops, close to the Missouri farmland that Gottfried Duden’s book made famous."},
+ texas:{n:"Texas Hill Country",d:"Farms and ranches around New Braunfels and Fredericksburg. Land is cheap, but frontier life is hard and far from any city."}
+};
+
+const STATIONS=[
+{t:"Leaving Home",goal:"Identify the push factors that drove Germans to leave the German states.",
+ r:[
+ {h:"There Is No Germany Yet",x:"When your story begins, there is no country called Germany. German-speaking people live in more than thirty separate states, such as Prussia, Bavaria, Baden, Saxony, and Württemberg. They will not unite into one German Empire until 1871. Still, people across these states share a language and many traditions. Between 1820 and 1900, more than five million German speakers left for the United States. In the 1850s and again in the 1880s, Germans were the largest group of immigrants arriving in America."},
+ {h:"Too Many People, Too Little Land",x:"Europe’s population grew quickly in the early 1800s. In southwest states like Baden and Württemberg, many families followed a custom of dividing a farm among all of the sons. After a few generations, a farm that once fed one family had been cut into narrow strips too small to feed anyone. Young people could not afford to marry or buy land of their own. For many, leaving looked like the only way to get ahead."},
+ {h:"The Hungry Forties",x:"In 1845 a plant disease called potato blight spread across Europe. Potatoes rotted in the fields, and in 1846 and 1847 the grain harvests failed too. Food prices shot up while wages stayed low. Germans remember this time as the “Hungry Forties.” Hunger riots broke out in several towns. Families who were already struggling sold their land, tools, and furniture to pay for passage to America."},
+ {h:"Machines Replace Hands",x:"The Industrial Revolution began in Britain and spread into the German states. Factories with steam-powered machines made cloth, nails, and tools faster and cheaper than any craftsman. Hand weavers, shoemakers, and other artisans watched the prices for their work fall. In 1844, starving linen weavers in Silesia rose up against the merchants who paid them, and the Prussian army crushed the revolt. Many skilled workers decided their trades had no future at home."},
+ {h:"Revolution Fails",x:"In 1848, revolutions swept across Europe. In the German states, people demanded a constitution, freedom of speech and the press, and a united Germany. By 1849, kings and princes had crushed these movements with their armies. Thousands of revolutionaries fled to avoid prison or execution. In America they were called the “Forty-Eighters.” One of them, Carl Schurz, later became a U.S. senator and Secretary of the Interior."},
+ {h:"Push Factors Keep Changing",x:"After Germany united in 1871, young men faced required service in a large army. In the 1870s, Prussian leader Otto von Bismarck passed laws limiting the Catholic Church, and some priests were jailed or forced out of the country. In the 1880s, cheap grain shipped from American farms lowered crop prices in Europe, and many farm workers in eastern Germany lost their jobs. In that decade nearly 1.5 million Germans came to the United States."}],
+ acts:[{type:"sort",title:"Sort the Factors",inst:"Tap a card, then tap the box where it belongs. A push factor pushes people OUT of their homeland. A pull factor pulls people TOWARD a new place.",bins:["Push factor (German states)","Pull factor (United States)"],cards:[["Farms split into strips too small to live on",0],["Potato blight and failed grain harvests",0],["Factory cloth lowers hand weavers’ pay",0],["Revolution crushed by royal armies",0],["Laws limiting the Catholic Church",0],["Years of required army service",0],["Cheap or free farmland",1],["Jobs in fast-growing cities",1],["Newspapers free to criticize leaders",1],["Letters from relatives who already moved",1]]}],
+ q:[{q:"Why did many young farmers in Baden and Württemberg struggle to support a family?",c:["Farms were divided among all sons until plots were too small","The government took farms away to build new railroad lines","Most of the farmland was flooded by rivers during the 1840s","Factory owners bought the farms to build large cloth mills"],h:"Look back at “Too Many People, Too Little Land.”",w:"Dividing land among every son left plots too small to farm."},
+ {q:"How did the Industrial Revolution act as a push factor for German artisans?",c:["Machine-made goods lowered the prices paid for handmade work","Factories paid craftsmen so much that land became too costly","Steam engines spread the potato blight from farm to farm","New machines forced artisans to serve longer in the army"],h:"Look back at “Machines Replace Hands.”",w:"Cheaper factory goods meant hand craftsmen could no longer earn a living."},
+ {q:"Who were the Forty-Eighters?",c:["Revolutionaries who fled after the uprisings of 1848–49 failed","Farmers who left Germany after the potato harvests failed in 1848","Soldiers who served 48 months in the Prussian army","Weavers who rebuilt the Silesian linen trade in 1848"],h:"Look back at “Revolution Fails.”",w:"Forty-Eighters were political refugees from the failed revolutions."}],
+ j:"You are {first}. Write a diary entry the night before you leave home. Explain the main reason you are going, using at least ONE push factor from the documents."},
+{t:"The Pull of America",goal:"Explain the pull factors that drew German immigrants to the United States.",
+ r:[
+ {h:"Letters from America",x:"Immigrants who settled in America wrote letters home. These “America letters” were read aloud in kitchens and village taverns and passed from family to family. They described high wages, cheap land, and meat on the table every day. Some letters held a prepaid ticket for a brother or cousin. When one family member made the trip, others often followed. Historians call this chain migration."},
+ {h:"Land of Their Own",x:"Land in America was cheap and plentiful compared with the German states. A popular 1829 book by Gottfried Duden praised the farmland of Missouri and convinced many Germans to move there. In 1862 the Homestead Act offered 160 acres of public land to settlers who lived on it and farmed it for five years. Much of this land had been taken from Native American nations, a cost few newcomers thought about at the time."},
+ {h:"Jobs in a Growing Nation",x:"The United States was industrializing quickly. Cities like New York, Cincinnati, St. Louis, and Milwaukee needed carpenters, bakers, butchers, tailors, machinists, and brewers. Railroads, factories, and mines needed workers too. Wages in American cities were often higher than wages for the same work in Germany, although jobs could disappear quickly during hard times."},
+ {h:"Freedom",x:"America had no king, no official state church, and newspapers that could criticize the government. Men were not forced into the army in peacetime. For Forty-Eighters and for people facing religious limits, these freedoms were a powerful pull. German Catholics, Lutherans, and Jews could build their own churches and synagogues and run their own schools."},
+ {h:"Recruiters",x:"Some American states and companies worked to attract Germans. In the 1850s, Wisconsin sent agents and printed pamphlets in German to draw settlers. Railroad companies that owned huge land grants advertised farms for sale in German newspapers. In Texas, a society of German nobles called the Adelsverein founded New Braunfels in 1845 and Fredericksburg in 1846."}],
+ acts:[{type:"letter"}],
+ q:[{q:"What is chain migration?",c:["When early immigrants help relatives and neighbors follow them","When immigrants travel together in long lines of covered wagons","When a government forces whole villages to move to new colonies","When workers move from job to job along a railroad line"],h:"Look back at “Letters from America.”",w:"One person moves, then helps family and neighbors come too."},
+ {q:"How did the Homestead Act of 1862 pull immigrants to the United States?",c:["It offered 160 acres to settlers who farmed the land for five years","It paid for immigrants’ ship tickets if they agreed to work in factories","It promised every new arrival a paid job building the railroads","It gave free city houses to families who moved from Europe"],h:"Look back at “Land of Their Own.”",w:"The Homestead Act offered land to settlers who lived on and farmed it."},
+ {q:"Which is an example of a POLITICAL pull factor?",c:["Newspapers could criticize leaders","A carpenter could earn higher wages","Land in Missouri was cheap and fertile","Relatives sent prepaid tickets home"],h:"Political means having to do with government. Look at “Freedom.”",w:"A free press is a political freedom."}],
+ j:"Which pull factor would matter MOST to {first}? Explain why, connecting it to {first}’s story."},
+{t:"The Crossing",goal:"Describe the journey from the German states to America and the conditions in steerage.",
+ r:[
+ {h:"Getting to the Port",x:"First, emigrants had to reach a seaport. Most Germans sailed from Bremen (through its harbor at Bremerhaven) or from Hamburg; others left from Le Havre in France. Before railroads, families traveled for days or weeks by wagon, on foot, or by riverboat, carrying everything they owned in wooden chests. Bremen built an emigrant house where travelers could sleep and eat while waiting for their ship."},
+ {h:"Life in Steerage",x:"Most immigrants bought the cheapest ticket, called steerage. Steerage passengers lived below deck in a crowded, dark space with rows of narrow bunks. There was little fresh air, few toilets, and almost no privacy. In bad weather the hatches were closed for days. Seasickness was common, and diseases like cholera and typhus could spread quickly through the packed ship."},
+ {h:"Sail Versus Steam",x:"In the 1840s and 1850s, most emigrants crossed on sailing ships. Depending on the winds, the trip took about six weeks and sometimes much longer. Passengers often had to bring or cook some of their own food, which could spoil. By the 1870s, most emigrants crossed on steamships run by companies like the North German Lloyd of Bremen and HAPAG of Hamburg. A steamship crossing took roughly ten to fourteen days."},
+ {h:"Laws to Protect Passengers",x:"Carrying emigrants was big business, and some captains overcrowded or cheated their passengers. Bremen passed rules requiring ships to carry enough food and water for the voyage and to keep lists of passengers. The United States also passed laws limiting how many people a ship could carry. These laws did not end the suffering, but over time they made the voyage less deadly."}],
+ acts:[{type:"voyage"}],
+ q:[{q:"Why was steerage dangerous for passengers?",c:["Crowded, airless quarters let diseases spread quickly","Passengers had to help the crew sail the ship in storms","Steerage was on the top deck, exposed to the waves","Only steerage passengers had to bring their own water"],h:"Look back at “Life in Steerage.”",w:"Crowding and poor air let cholera and typhus spread."},
+ {q:"One family sailed in 1850 and another took a steamship in 1880. What difference would they MOST likely notice?",c:["The 1880 trip took days instead of weeks","The 1880 family could skip steerage for free","The 1850 family was inspected at Ellis Island","Only the 1850 ship carried passengers from Bremen"],h:"Look back at “Sail Versus Steam.” (Ellis Island did not open until 1892.)",w:"Steamships cut the crossing from about six weeks to about two."},
+ {q:"From which two ports did most German emigrants sail?",c:["Bremen and Hamburg","Berlin and Munich","Vienna and Prague","Cologne and Dresden"],h:"Look back at “Getting to the Port.”",w:"Bremen (Bremerhaven) and Hamburg were the main emigrant ports."}],
+ j:"Write a ship’s diary entry for one day in steerage. Include at least TWO details from the documents."},
+{t:"Arrival",goal:"Explain how immigrants were received at American ports and where Germans settled.",
+ r:[
+ {h:"Ports of Entry",x:"Most German immigrants landed in New York, but many arrived in New Orleans and traveled up the Mississippi and Ohio rivers by steamboat to St. Louis and Cincinnati. Others landed in Baltimore, Philadelphia, or Galveston, Texas. Ships that arrived with sick passengers could be held in quarantine before anyone was allowed ashore."},
+ {h:"Watch Out for Runners",x:"New arrivals were easy targets. “Runners,” often speaking German themselves, met ships at the docks. They grabbed luggage, promised cheap rooms and train tickets, and then charged huge fees or sold fake tickets. Many immigrants lost their savings on their very first day in America."},
+ {h:"Castle Garden",x:"To protect immigrants, New York State opened the Castle Garden immigrant station in 1855 at the southern tip of Manhattan. Officials recorded each arrival’s name, checked for illness, exchanged money at fair rates, sold real railroad tickets, and helped people find work through a labor office. More than eight million immigrants passed through Castle Garden before it closed in 1890. Ellis Island replaced it in 1892."},
+ {h:"Where Germans Settled",x:"Germans spread across the country, but many chose the Midwest. Cincinnati, St. Louis, and Milwaukee became known as the “German Triangle.” New York City’s Kleindeutschland (Little Germany) was one of the largest German-speaking communities in the world. Others bought farms in Wisconsin, Ohio, Missouri, Illinois, and Iowa, or settled the Texas Hill Country."}],
+ acts:[{type:"runner"},{type:"dest"}],
+ q:[{q:"Why did New York open Castle Garden in 1855?",c:["To protect new arrivals from runners and fraud","To keep German immigrants out of New York City","To train immigrants to work on sailing ships","To test every immigrant’s ability to read English"],h:"Look back at “Castle Garden” and “Watch Out for Runners.”",w:"Castle Garden protected newcomers from cheats and helped them get started."},
+ {q:"Which cities made up the “German Triangle”?",c:["Cincinnati, St. Louis, and Milwaukee","New York, Boston, and Philadelphia","New Orleans, Galveston, and Houston","Chicago, Detroit, and Cleveland"],h:"Look back at “Where Germans Settled.”",w:"Cincinnati, St. Louis, and Milwaukee formed the German Triangle."},
+ {q:"Why did many Germans who landed in New Orleans end up in St. Louis or Cincinnati?",c:["They took steamboats up the Mississippi and Ohio rivers","They had to live within 500 miles of their landing port","They rode the transcontinental railroad north from Texas","Castle Garden’s labor office sent them to those cities"],h:"Look back at “Ports of Entry.”",w:"River steamboats carried them inland from New Orleans."}]},
+{t:"Making a Living",goal:"Describe the jobs German immigrants held and the working conditions they faced.",
+ r:[
+ {h:"Skills from Home",x:"Compared with many immigrant groups of the time, Germans often arrived with a trade. Carpenters, cabinetmakers, tailors, shoemakers, bakers, butchers, and brewers found their skills in demand. Some saved enough to open their own small shops. German bakeries and butcher shops became fixtures in many American neighborhoods."},
+ {h:"Farming",x:"Many German immigrants became farmers, especially in the Midwest and Texas. They had a reputation for careful farming: they built sturdy barns, rotated crops, and tended to stay on the same land for generations. Buying a farm took money, so many immigrants worked in cities first to save up."},
+ {h:"Factories and Breweries",x:"As American industry grew, Germans worked in factories, tanneries, meatpacking plants, and machine shops. Germans brought lager beer to America, and German immigrants founded large breweries such as Pabst and Schlitz in Milwaukee and Anheuser-Busch in St. Louis. A factory worker usually labored ten to twelve hours a day, six days a week, with no vacation, no sick pay, and no safety laws."},
+ {h:"Women and Children at Work",x:"Many young German women worked as domestic servants, cooking and cleaning in wealthier homes. Others sewed clothing at home and were paid a small amount for each piece, a system called outwork or piecework. Children often worked too, selling newspapers, running errands, or helping with piecework instead of attending school full time. Every cent helped pay the rent."},
+ {h:"Unions and Hard Times",x:"When the economy crashed, as it did in 1857, 1873, and 1893, factories closed and workers lost their jobs with no unemployment pay. Many German workers joined labor unions to fight for shorter hours and better pay. Some German immigrants were socialists who brought new political ideas from Europe, which worried many employers and native-born Americans."}],
+ acts:[{type:"sort",title:"Job Board",inst:"Each card describes a German immigrant’s work. Tap a card, then tap the type of work it describes.",bins:["Skilled trade","Factory work","Farming","Home & domestic work"],cards:[["Baking bread and pretzels in a shop he owns",0],["Building cabinets and chairs by hand",0],["Tending machines in a tannery 11 hours a day",1],["Bottling beer on a brewery line",1],["Clearing land and planting wheat in Wisconsin",2],["Raising cattle near Fredericksburg, Texas",2],["Cooking and cleaning in a wealthy family’s house",3],["Sewing shirts at home, paid by the piece",3]]}],
+ q:[{q:"Which statement BEST explains why many Germans found work quickly in American cities?",c:["Many arrived with trade skills that were in demand","American law required factories to hire Germans first","Most Germans already spoke fluent English when they arrived","Germans were paid more because their jobs were safer"],h:"Look back at “Skills from Home.”",w:"Skilled trades like baking, carpentry, and brewing were in demand."},
+ {q:"What was outwork, or piecework?",c:["Sewing or making goods at home, paid for each item","Working outside on farms during the harvest season only","Jobs that children did after the school day had ended","Work assigned by Castle Garden’s labor office to new arrivals"],h:"Look back at “Women and Children at Work.”",w:"Outworkers were paid per piece they finished, usually at home."},
+ {q:"What happened to many workers during economic crashes like the one in 1873?",c:["They lost their jobs with no unemployment pay","They received government checks until work returned","They were sent back to Germany at no cost to them","They were moved onto western farms by the Homestead Act"],h:"Look back at “Unions and Hard Times.”",w:"There was no unemployment insurance; workers simply lost their income."}]},
+{t:"Home in Little Germany",goal:"Describe immigrant housing and neighborhood life in a city tenement.",
+ r:[
+ {h:"Kleindeutschland",x:"In New York, so many Germans lived on the Lower East Side that the area was called Kleindeutschland, or Little Germany. Signs, shops, churches, and newspapers were in German. Neighbors joined Vereine (clubs) for singing, gymnastics, and target shooting, and families spent Sunday afternoons in beer gardens listening to music. The neighborhood helped newcomers feel at home."},
+ {h:"The Tenement",x:"Most working families rented rooms in tenements, crowded buildings five or six stories tall built on narrow lots. A typical apartment had three small rooms totaling about 325 square feet, often home to a family of six or more. Only the front room had windows facing the street; inner rooms were dark. Rent took a large share of a worker’s pay."},
+ {h:"Water, Toilets, and Disease",x:"Early tenements had no running water inside. Families carried water from a pump in the backyard and shared outdoor privies (toilets) with everyone in the building. Garbage piled up in streets and alleys. Cholera, typhus, and tuberculosis spread quickly in these crowded conditions. New York’s first tenement law in 1867 began requiring improvements such as fire escapes and at least one toilet for every twenty residents."},
+ {h:"97 Orchard Street",x:"One real tenement, 97 Orchard Street, was built in 1863 by a German immigrant named Lukas Glockner. Over about seventy years, roughly 7,000 people from more than twenty nations lived there. Early residents included German families like the Gumpertz family. Today the building is the Tenement Museum, where visitors can see how immigrant families lived."},
+ {h:"Boarders",x:"To afford rent, many families took in boarders, single workers who paid to sleep in the family’s apartment and eat at their table. A three-room apartment might hold parents, children, and two or three boarders. It was crowded, but the extra money could mean the difference between saving for a farm and falling behind."}],
+ acts:[{type:"budget"}],
+ q:[{q:"Why did many tenement families take in boarders?",c:["The extra rent helped them afford housing","The city required each apartment to house single workers","Boarders were relatives who had nowhere else to live","Landlords lowered the rent for crowded apartments"],h:"Look back at “Boarders.”",w:"Boarders paid money that helped families cover rent and save."},
+ {q:"Which was a common problem in early tenements?",c:["No running water inside and shared outdoor toilets","Rent was free for any family that took in boarders","Apartments were too large to heat in the winter","Buildings were only one story tall and far apart"],h:"Look back at “Water, Toilets, and Disease.”",w:"Water came from a backyard pump; privies were shared outdoors."},
+ {q:"How did Kleindeutschland help German immigrants adjust to America?",c:["German shops, churches, and clubs made life feel familiar","It was a camp where immigrants waited for citizenship papers","Its schools taught only English to every new arrival","It gave each family free farmland outside the city"],h:"Look back at “Kleindeutschland.”",w:"Familiar language and institutions eased the move."}],
+ j:"Describe your family’s tenement apartment and the money choices you made. Was it fair that working families lived this way? Explain your answer."},
+{t:"A Warm Welcome?",goal:"Analyze how German immigrants were treated, including nativism and cultural conflict.",
+ r:[
+ {h:"Nativism",x:"Not every American welcomed immigrants. Nativism is the belief that people born in a country should be favored over newcomers. As millions of Irish and German immigrants arrived in the 1840s and 1850s, nativists worried that immigrants would take jobs, lower wages, change American culture, and vote together as a group."},
+ {h:"The Know-Nothings",x:"In the 1850s a nativist political party formed. Officially called the American Party, its members were nicknamed “Know-Nothings” because they were told to answer “I know nothing” when asked about the secret group. They wanted immigrants to wait 21 years before becoming citizens and opposed Catholics holding public office. In 1854 and 1855 they won elections in several states."},
+ {h:"Bloody Monday",x:"Tension sometimes turned violent. On Election Day, August 6, 1855, in Louisville, Kentucky, Know-Nothing mobs attacked German and Irish neighborhoods to keep immigrants from voting. Rioters burned homes and businesses, and at least 22 people were killed. The day became known as “Bloody Monday.”"},
+ {h:"Beer, Sundays, and Culture",x:"Germans liked to spend Sunday afternoons in beer gardens with their families, singing and talking. Many native-born Protestant Americans believed Sunday should be a quiet day of worship, and many supported temperance, the movement to limit alcohol. In 1855, Chicago’s Know-Nothing mayor raised saloon license fees and enforced Sunday closing laws. Germans and Irish protested, and the clash became the Lager Beer Riot."},
+ {h:"Language and Religion",x:"Germans kept their language alive with German newspapers, churches, and schools. Some Americans saw this as a refusal to become “real Americans.” In 1889 Wisconsin passed the Bennett Law requiring schools to teach main subjects in English. German Lutherans and Catholics fought it, and it was repealed in 1891. German Catholics also faced the anti-Catholic prejudice that Irish immigrants knew well. Germans were sometimes mocked as “Dutchmen,” from the word Deutsch."},
+ {h:"Acceptance Over Time",x:"Compared with some immigrant groups, many Germans gained acceptance fairly quickly, especially Protestants who had skills or money to buy land. About 200,000 German-born soldiers fought for the Union in the Civil War, which helped many prove their loyalty. Still, suspicion returned in hard times, such as after the 1886 Haymarket bombing in Chicago, when several of the anarchists convicted were German immigrants."}],
+ acts:[{type:"sort",title:"Whose Point of View?",inst:"These statements were written for this simulation, based on real arguments of the time. Tap a statement, then tap the point of view it shows.",bins:["Nativist view","Immigrant view"],cards:[["“Foreigners take our jobs and work for lower wages.”",0],["“No man should vote until he has lived here twenty-one years.”",0],["“Their beer gardens make a mockery of the Sabbath.”",0],["“Let them speak English or go back where they came from.”",0],["“We pay our taxes and fought for the Union like any citizen.”",1],["“A glass of beer with family on Sunday harms no one.”",1],["“Our children can learn English and still love their grandparents’ language.”",1],["“We came here for freedom, not to be told how to pray.”",1]]}],
+ q:[{q:"Which goal did the Know-Nothing Party support?",c:["A 21-year wait before immigrants could become citizens","Free land in the West for every new immigrant family","German-language schools paid for by state governments","Faster citizenship for immigrants who joined the army"],h:"Look back at “The Know-Nothings.”",w:"Know-Nothings wanted a 21-year wait for citizenship."},
+ {q:"What caused the 1855 Lager Beer Riot in Chicago?",c:["Higher saloon fees and Sunday closing laws","A ban on German newspapers and churches","A strike by brewery workers over low wages","An election-day attack by mobs on Irish voters"],h:"Look back at “Beer, Sundays, and Culture.”",w:"Higher license fees and Sunday closings targeted immigrant customs."},
+ {q:"Which statement BEST describes how German immigrants were treated?",c:["They faced prejudice yet often gained acceptance","They were welcomed everywhere without any conflict","They were banned from owning land or businesses","They faced no laws aimed at their language or customs"],h:"Think about ALL six documents, especially “Acceptance Over Time.”",w:"Germans faced nativism and conflict, but many were accepted over time."}],
+ j:"Choose ONE example of how Germans were treated: the Know-Nothings, Bloody Monday, the Lager Beer Riot, or the Bennett Law. Explain what happened and WHY it happened.",jm:30},
+{t:"Putting Down Roots",goal:"Identify contributions German immigrants made and how families became German-American.",
+ r:[
+ {h:"Schools and Traditions",x:"German immigrants left a lasting mark. The first kindergarten in America was opened in Watertown, Wisconsin, in 1856 by Margarethe Schurz, wife of Carl Schurz. German Turnvereine (gymnastics clubs) helped bring physical education into American schools. The German custom of a decorated Christmas tree spread across America."},
+ {h:"Builders and Business",x:"Heinrich Steinweg, who changed his name to Henry Steinway, began building pianos in New York in 1853. Levi Strauss, from Bavaria, sold work pants in California and, with tailor Jacob Davis, patented riveted denim jeans in 1873. John Roebling, an engineer from Prussia, designed the Brooklyn Bridge, which was finished in 1883 by his son Washington and daughter-in-law Emily."},
+ {h:"Texas Germans",x:"In Texas, German settlers founded towns like New Braunfels and Fredericksburg in the Hill Country. Many Texas Germans opposed slavery and secession, and in 1862 Confederate troops attacked a group of German Unionists at the Nueces River. Texas German culture lives on today in dance halls, Wurstfest in New Braunfels, and many family and town names."},
+ {h:"Becoming German-American",x:"Over generations, German families blended into American life. Children grew up speaking both languages, and grandchildren often spoke only English. Many families kept traditions like Christmas markets, sausages, pretzels, and polka music. Today tens of millions of Americans have German ancestry, making it one of the largest ancestry groups in the country."}],
+ acts:[{type:"match"}],
+ q:[{q:"Which of these came to America through German immigrants?",c:["Kindergarten for young children","The transcontinental railroad","The cotton gin","Baseball"],h:"Look back at “Schools and Traditions.”",w:"Margarethe Schurz opened the first U.S. kindergarten in 1856."},
+ {q:"What does it mean that German immigrant families “assimilated” over generations?",c:["They gradually blended into mainstream American life","They moved back to Germany after earning enough money","They refused to let their children learn any English","They were forced onto reservations in the western territories"],h:"Look back at “Becoming German-American.”",w:"Assimilation means gradually adopting the culture of the new country."}]}
+];
+
+const FINAL="FINAL RESPONSE: Using evidence from this simulation, explain ONE push factor, ONE pull factor, and ONE way German immigrants were treated once they arrived in America (jobs, housing, or prejudice). Write at least 45 words.";
+
+const LETTER=[["The ship was crowded, and I was seasick for nearly three weeks.",0],["Here a carpenter earns more in one day than I earned in three days at home.",1],["Mr. Becker from our village already owns 80 acres of his own.",1],["The summer heat in Missouri is worse than anything we know.",0],["Nobody here asks which church you attend, and the newspapers print whatever they please.",1],["I miss your bread and the church bells on Sunday mornings.",0],["Some Americans laugh at the way we speak English.",0],["I have enclosed a ticket so that Heinrich can join me in the spring.",1]];
+
+const VOYAGE=[
+ {d:"Day 4 at sea",t:"The bread your family packed is turning green with mold. The ship’s cook sells extra food, but his prices are high.",o:[["Pay the cook for salted pork and hard biscuit",1,"You eat, but the cook charges three times what food costs on land. On sailing ships, passengers often had to bring or buy their own food, and some crews took advantage of them."],["Cut away the mold and ration what is left",-1,"You stay hungry for days. Hunger weakened many steerage passengers, which made disease far more dangerous."],["Share with a family whose food ran out",0,"They share their dried apples in return. Steerage passengers often depended on one another to survive the crossing."]]},
+ {d:"Day 12 at sea",t:"A storm hits. The crew closes the hatches to keep the waves out. Below deck, two hundred people are sealed in the dark with buckets for toilets.",o:[["Stay in your bunk and hold on",-1,"You are seasick for three days. Closing the hatches kept water out but trapped stale air and filth inside steerage."],["Help clean up the steerage deck",0,"It is hard, smelly work, but the air improves a little. Keeping steerage clean was one of the few defenses against disease."],["Join the other passengers in prayer",0,"Voices fill the dark hold. Many emigrants held prayer services at sea; faith and community helped them endure."]]},
+ {d:"Day 23 at sea",t:"A man two bunks over has terrible cramps and fever. Whispers spread through steerage: cholera.",o:[["Move your family as far from him as you can",0,"There is almost no room to move. Cholera spreads through food and water fouled by human waste, which made crowded ships with few toilets deadly."],["Help his wife care for him",-1,"He survives, but you grow weak and tired. On many ships there was little medical help, so passengers nursed one another."],["Report it to the captain",0,"The captain orders the bunks scrubbed with vinegar. Ships that arrived with disease could be held in quarantine before anyone landed."]]},
+ {d:"Day 41 at sea",t:"Land! The coast of America appears through the mist. Before anyone may go ashore, a health officer climbs aboard to inspect the passengers.",o:[["Wash up and line up for inspection",0,"The officer looks at your eyes, skin, and tongue and waves you through. Your crossing is over, and your new life is about to begin."]]}
+];
+
+const RUNNERS=[
+ {n:"The Friendly Countryman",s:"“Willkommen, countrymen! I know a fine, cheap boardinghouse. Give me your trunk and I’ll carry it there for you!”",ok:0,r:"This is a runner. He will take your trunk to a boardinghouse that charges huge fees, and he won’t give it back until you pay. Speaking German made runners seem trustworthy."},
+ {n:"The Ticket Seller",s:"“Train tickets to the West, half the usual price! Only today! Pay now, before they’re gone!”",ok:0,r:"These tickets are fake or worthless. Selling false railroad tickets was one of the most common ways newcomers lost their savings."},
+ {n:"The Castle Garden Clerk",s:"“Name and town of birth, please. You may exchange your money at the window, and the railroad office is inside.”",ok:1,r:"Correct. Castle Garden officials recorded arrivals, exchanged money at fair rates, and sold real tickets inside the station, away from the runners."}
+];
+
+const BUDGET=[
+ {t:"A single worker from your old village needs a place to sleep. He offers to pay $1.25 a week to board with your family.",o:[["Take in the boarder (+$1.25 every week)",0,1.25,"Your three small rooms now sleep eight people. It is crowded and noisy, but the extra rent adds up. Taking in boarders was one of the most common ways tenement families made ends meet."],["Keep the space for your family",0,0,"Your family keeps a little more room and privacy, but there is no extra money. Many families could not afford this choice."]]},
+ {t:"Business is slow. The boss cuts everyone’s pay this week.",o:[["Accept the cut and keep working (−$1.00)",-1,0,"You keep your job. With no unions to bargain for them, most workers had to accept whatever the boss offered."],["Walk out with your coworkers in protest (−$2.00)",-2,0,"After two days the boss hires most workers back at the old pay, but fires the leaders. Strikes were risky; no laws protected workers who organized."]]},
+ {t:"Your younger brother, age 12, could earn money. Or he could stay in school and learn English.",o:[["Keep him in school (+$0.00)",0,0,"He learns to read and write English well. Education helped the second generation move up, but many families could not afford to wait."],["Let him sell newspapers after school (+$0.75)",0.75,0,"He shouts headlines on the corner until dark. Newsboys were a common sight in every big city."],["Have him quit school for a cigar shop (+$2.00)",2,0,"He earns more than you expected, and breathes tobacco dust ten hours a day. Child labor was common; New York did not ban factory work for children under 13 until 1886."]]},
+ {t:"A letter arrives from home. Your mother is sick, and the family needs money for a doctor.",o:[["Send $3.00 home",-3,0,"Your family can pay the doctor. Immigrants sent large amounts of money back to Europe, which also paid for relatives’ tickets to America."],["Send $1.00 home",-1,0,"It helps a little. Many immigrants felt torn between saving in America and supporting family in Europe."],["Send nothing and keep saving",0,0,"You save more, but the guilt is hard to carry. Choices like this were part of nearly every immigrant’s life."]]}
+];
+
+const MATCH=[["Margarethe Schurz","Opened the first U.S. kindergarten"],["Henry Steinway","Built world-famous pianos in New York"],["Levi Strauss","Patented riveted denim jeans"],["John Roebling","Designed the Brooklyn Bridge"],["Carl Schurz","Forty-Eighter who became a U.S. senator"],["Turnvereine","Gymnastics clubs that boosted physical education"]];
+
+const STAAR=[
+ {stim:`<b>German Immigration to the United States</b><table><thead><tr><th>Decade</th><th class="n">Immigrants (approx.)</th></tr></thead><tbody><tr><td>1841–1850</td><td class="n">385,000</td></tr><tr><td>1851–1860</td><td class="n">976,000</td></tr><tr><td>1861–1870</td><td class="n">724,000</td></tr><tr><td>1871–1880</td><td class="n">752,000</td></tr><tr><td>1881–1890</td><td class="n">1,445,000</td></tr></tbody></table><div class="small mute">Source: U.S. immigration records, rounded</div>`,q:"Based on the table, during which decade did German immigration reach its highest point?",o:["1841–1850","1851–1860","1871–1880","1881–1890"],a:3,w:"About 1,445,000 Germans arrived from 1881–1890, the highest total in the table."},
+ {stim:"Use the table from the previous question.",q:"Which event BEST explains the drop in German immigration between the 1850s and the 1860s?",o:["The opening of Ellis Island in New York","The American Civil War","The passage of the Homestead Act","The failed German revolutions of 1848"],a:1,w:"The Civil War (1861–1865) made America a dangerous destination. Ellis Island opened later (1892), and the Homestead Act attracted immigrants."},
+ {stim:`“Americans must rule America … a continued residence of twenty-one years … [should be] an indispensable requisite for citizenship.”<div class="small mute">— Adapted from the American (Know-Nothing) Party Platform, 1856</div>`,q:"The ideas in this excerpt are an example of —",o:["abolitionism","nativism","imperialism","manifest destiny"],a:1,w:"Favoring native-born Americans over immigrants is nativism."},
+ {q:"Which of these was a PUSH factor that led many Germans to leave home in the 1840s?",o:["Cheap farmland available in the Midwest","Letters describing high wages in America","Failed harvests and rising food prices","Freedom of the press in the United States"],a:2,w:"Failed harvests happened in the German states and pushed people out. The others are pull factors."},
+ {stim:`“Here no one asks which church a man attends, and I may speak against the government without fear of prison.”<div class="small mute">— Letter written for this simulation, based on real immigrant letters</div>`,q:"Which pull factor does this writer describe?",o:["Political and religious freedom","Higher wages in factories","Free land from the Homestead Act","Safer travel on steamships"],a:0,w:"Choosing your church and criticizing the government are religious and political freedoms."},
+ {q:"Which TWO were common living conditions in city tenements in the mid-1800s? Select TWO answers.",o:["Shared outdoor toilets in the backyard","Private bathrooms in every apartment","Inner rooms with no windows","Large yards for each family","Heat and water paid for by the city"],a:[0,2],multi:1,w:"Tenement families shared backyard privies, and inner rooms had no windows."},
+ {q:"New York State opened Castle Garden in 1855 mainly to —",o:["keep immigrants from Catholic countries out of the city","protect new arrivals from fraud and help them find work","require every immigrant to pass an English reading test","send sick immigrants back to Europe on the same ship"],a:1,w:"Castle Garden protected newcomers from runners and connected them to jobs and real tickets."},
+ {stim:"Many German immigrants settled in Cincinnati, St. Louis, and Milwaukee, a region nicknamed the “German Triangle.”",q:"Which factor BEST explains why these cities attracted German immigrants?",o:["Federal law required immigrants to live in the Midwest","Growing industries and nearby farmland offered work","They were the closest cities to the port of New York","Their schools taught classes only in the German language"],a:1,w:"Industry, river trade, and farmland created opportunity."},
+ {stim:"In 1855, Chicago raised saloon license fees and enforced laws closing saloons on Sundays. German and Irish immigrants protested, and violence broke out.",q:"This event shows conflict between —",o:["immigrant customs and the temperance movement","factory owners and striking railroad workers","Union soldiers and Confederate sympathizers","Castle Garden officials and dockside runners"],a:0,w:"The Lager Beer Riot pitted immigrant traditions against temperance supporters."},
+ {q:"How did the Industrial Revolution affect German immigration?",o:["Factories in Germany created so many jobs that few people left","It hurt German artisans while U.S. industry offered jobs","Steamships made the trip longer, so fewer Germans chose to leave","American factories refused to hire workers who spoke German"],a:1,w:"It pushed out artisans in Germany and pulled them toward jobs in American industry."}
+];
+
+/* ---------- STEPS ---------- */
+const STEPS=[{t:"start"},{t:"char"}];
+STATIONS.forEach((st,si)=>{STEPS.push({t:"intro",si});st.r.forEach((r,ri)=>STEPS.push({t:"read",si,ri}));st.acts.forEach(a=>STEPS.push({t:a.type,si,a}));st.q.forEach((q,qi)=>STEPS.push({t:"check",si,qi}));if(st.j)STEPS.push({t:"journal",si,key:"s"+si,p:st.j,min:st.jm||25});});
+STEPS.push({t:"journal",key:"final",p:FINAL,min:45,final:1});
+STEPS.push({t:"staarIntro"});STAAR.forEach((q,k)=>STEPS.push({t:"staar",k}));STEPS.push({t:"review"},{t:"end"});
+
+/* ---------- STATE ---------- */
+const KEY="gerImmigrationSim_v1";
+let S={name:"",char:null,dest:null,i:0,secs:0,checks:{},sortMiss:0,journals:{},staar:{},savings:null,health:3,date:""};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));return v&&v.i>0&&v.i<STEPS.length-1?v:null}catch(e){return null}};
+const P=s=>s.replace(/\{first\}/g,S.char?CHARS[S.char].first:"your character");
+setInterval(()=>{if(!document.hidden&&S.i>0&&STEPS[S.i].t!=="end"){S.secs++;if(S.secs%15===0)save()}},1000);
+
+function gate(btn,sec,label){btn.disabled=true;let left=sec;const lab=()=>btn.textContent=left>0?`Keep reading… ${left}s`:label;lab();const iv=every(()=>{if(document.hidden)return;left--;lab();if(left<=0){clearInterval(iv);btn.disabled=false}},1000)}
+function lockFor(els,sec,msgEl,msg,done){els.forEach(e=>e.disabled=true);let left=sec;const lab=()=>msgEl.innerHTML=`${msg} <b>Try again in ${left}s.</b>`;lab();const iv=every(()=>{if(document.hidden)return;left--;if(left<=0){clearInterval(iv);msgEl.innerHTML=msg;els.forEach(e=>e.disabled=false);done&&done()}else lab()},1000)}
+const next=()=>{S.i++;render()};
+const head=(si,label)=>`<div class="tag">Station ${si+1} of ${STATIONS.length} · ${esc(STATIONS[si].t)}${label?" · "+label:""}</div>`;
+const docs=si=>`<details><summary>Re-read this station’s documents</summary>${STATIONS[si].r.map(r=>`<div class="rd"><b>${esc(r.h)}</b><br>${esc(r.x)}</div>`).join("")}</details>`;
+const contBtn=(txt="Continue →")=>`<button class="btn" id="go" disabled>${txt}</button>`;
+
+/* ---------- RENDERERS ---------- */
+const R={};
+R.start=()=>{
+ const sv=load();
+ app.innerHTML=`<div class="tag">8th Grade World History · Interactive Simulation</div><h1>Across the Atlantic</h1>
+ <p>It is the 1800s. The Industrial Revolution is changing everything, and millions of Germans are about to leave home for America. You will become one of them: decide why you leave, survive the crossing, find work and a home, and face how Americans treat newcomers.</p>
+ <p class="mute small">About 50 minutes. Documents unlock after reading time. A wrong answer locks for a few seconds, then the choices reshuffle. Your time and first-try accuracy appear on your final screen.</p>
+ <div class="grid2"><div><label for="fn">First name</label><input id="fn" autocomplete="given-name"></div><div><label for="ln">Last name</label><input id="ln" autocomplete="family-name"></div></div>
+ <div class="row"><button class="btn" id="go" disabled>Board the ship →</button>${sv?`<button class="btn ghost" id="res">Resume as ${esc(sv.name)}</button>`:""}</div>`;
+ const fn=$("#fn"),ln=$("#ln"),go=$("#go");
+ const chk=()=>go.disabled=!(fn.value.trim().length>1&&ln.value.trim().length>0);
+ fn.oninput=ln.oninput=chk;
+ go.onclick=()=>{S={...S,name:fn.value.trim()+" "+ln.value.trim(),i:1,secs:0,checks:{},sortMiss:0,journals:{},staar:{},savings:null,health:3,char:null,dest:null,date:new Date().toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})};render()};
+ if(sv)$("#res").onclick=()=>{S=sv;render()};
+};
+R.char=()=>{
+ app.innerHTML=`<div class="tag">Your Identity</div><h2>Choose who you will be</h2><p>Each person below is a fictional character based on real German emigrants. Read each story, then choose.</p>
+ <div class="grid2">${Object.entries(CHARS).map(([k,c])=>`<button class="pick" data-k="${k}"><span class="portrait">${c.ini}</span><b>${c.name}</b><span class="small mute">Age ${c.age} · ${c.from} · ${c.year}</span><br><span class="small">${c.story}</span></button>`).join("")}</div>${contBtn()}`;
+ app.querySelectorAll(".pick").forEach(b=>b.onclick=()=>{app.querySelectorAll(".pick").forEach(x=>x.classList.remove("on"));b.classList.add("on");S.char=b.dataset.k;$("#go").disabled=false});
+ $("#go").onclick=next;
+};
+R.intro=s=>{const st=STATIONS[s.si];
+ app.innerHTML=`${head(s.si)}<h2>${esc(st.t)}</h2><p><b>Your goal:</b> ${esc(st.goal)}</p><p class="mute">You will read ${st.r.length} documents, complete an activity, and answer questions. ${s.si===0?`<br><br><b>${CHARS[S.char].name}, ${CHARS[S.char].year}:</b> ${CHARS[S.char].story}`:""}</p>${contBtn("Begin")}`;
+ gate($("#go"),s.si===0?12:5,"Begin →");$("#go").onclick=next;
+};
+R.read=s=>{const st=STATIONS[s.si],r=st.r[s.ri],w=r.x.split(/\s+/).length;
+ app.innerHTML=`${head(s.si,`Document ${s.ri+1} of ${st.r.length}`)}<h2>${esc(r.h)}</h2><div class="doc">${esc(r.x)}</div>${contBtn()}`;
+ gate($("#go"),Math.min(40,Math.max(15,Math.round(w*.3))),"Continue →");$("#go").onclick=next;
+};
+R.check=s=>{const st=STATIONS[s.si],q=st.q[s.qi],id="c"+s.si+"_"+s.qi;
+ app.innerHTML=`${head(s.si,"Check for understanding")}<h3>${esc(q.q)}</h3><div id="ch"></div><div id="fb"></div>${contBtn()}${docs(s.si)}`;
+ const draw=()=>{const o=shuffle(q.c.map((t,i)=>({t,i})));$("#ch").innerHTML=o.map(x=>`<button class="choice" data-i="${x.i}">${esc(x.t)}</button>`).join("");
+  app.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{const all=[...app.querySelectorAll(".choice")];
+   if(b.dataset.i==="0"){if(!(id in S.checks))S.checks[id]=1;b.classList.add("right");all.forEach(x=>x.disabled=true);$("#fb").innerHTML=`<div class="fb ok"><b>Correct.</b> ${esc(q.w)}</div>`;$("#go").disabled=false;$("#go").focus()}
+   else{S.checks[id]=S.checks[id]===1?1:0;b.classList.add("wrong","shake");$("#fb").innerHTML=`<div class="fb no" id="m"></div>`;lockFor(all,6,$("#m"),`Not quite. ${esc(q.h)}`,draw)}})};
+ draw();$("#go").onclick=next;
+};
+R.sort=s=>{const a=s.a;let sel=null,left=a.cards.length;
+ app.innerHTML=`${head(s.si,"Activity")}<h2>${esc(a.title)}</h2><p>${esc(a.inst)}</p><div id="pool">${shuffle(a.cards.map((c,i)=>({c,i}))).map(x=>`<button class="chip" data-i="${x.i}">${esc(x.c[0])}</button>`).join("")}</div>
+ <div class="bins">${a.bins.map((b,i)=>`<button class="bin" data-b="${i}"><b>${esc(b)}</b><div class="got"></div></button>`).join("")}</div><div id="fb"></div>${contBtn()}`;
+ const chips=[...app.querySelectorAll(".chip")],bins=[...app.querySelectorAll(".bin")];
+ chips.forEach(c=>c.onclick=()=>{chips.forEach(x=>x.classList.remove("on"));c.classList.add("on");sel=c;bins.forEach(b=>b.classList.add("ready"))});
+ bins.forEach(b=>b.onclick=()=>{if(!sel)return;const card=a.cards[+sel.dataset.i];
+  if(card[1]===+b.dataset.b){sel.classList.remove("on");sel.classList.add("done");sel.disabled=true;b.querySelector(".got").appendChild(sel);sel=null;bins.forEach(x=>x.classList.remove("ready"));$("#fb").innerHTML="";if(--left===0){$("#fb").innerHTML=`<div class="fb ok"><b>All sorted!</b></div>`;$("#go").disabled=false}}
+  else{S.sortMiss++;const c=sel;c.classList.add("shake");setTimeout(()=>c.classList.remove("shake"),450);c.classList.remove("on");sel=null;bins.forEach(x=>x.classList.remove("ready"));$("#fb").innerHTML=`<div class="fb no" id="m"></div>`;lockFor([...chips.filter(x=>!x.classList.contains("done")),...bins],4,$("#m"),"That card doesn’t belong there. Think it through.")}});
+ $("#go").onclick=next;
+};
+R.letter=s=>{
+ app.innerHTML=`${head(s.si,"Activity")}<h2>An America Letter</h2><p>${CHARS[S.char].first} receives this letter from a cousin in America. <b>Tap the FOUR sentences that are pull factors</b>, things that would make someone want to move to America. Then check your answers.</p>
+ <div class="letter">Dear Cousin,<br>${LETTER.map((l,i)=>`<span class="sent" data-i="${i}" tabindex="0" role="button">${esc(l[0])}</span>`).join(" ")}<br>Your loving cousin, Karl</div><div class="small mute">Letter written for this simulation, based on real immigrant letters.</div>
+ <button class="btn ghost" id="ck">Check my sentences</button><div id="fb"></div>${contBtn()}`;
+ const ss=[...app.querySelectorAll(".sent")];
+ const tog=e=>{if($("#ck").disabled)return;e.classList.toggle("on")};
+ ss.forEach(e=>{e.onclick=()=>tog(e);e.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();tog(e)}}});
+ $("#ck").onclick=()=>{const on=ss.filter(e=>e.classList.contains("on")).map(e=>+e.dataset.i);
+  const right=on.filter(i=>LETTER[i][1]).length,wrong=on.length-right;
+  if(right===4&&wrong===0){$("#fb").innerHTML=`<div class="fb ok"><b>Correct!</b> Wages, land, freedom, and a prepaid ticket (chain migration) are all pull factors. The others describe hardships or feelings, not reasons to move.</div>`;$("#ck").disabled=true;$("#go").disabled=false}
+  else{S.sortMiss++;$("#fb").innerHTML=`<div class="fb no" id="m"></div>`;lockFor([$("#ck")],6,$("#m"),`You found ${right} of 4 pull factors${wrong?` and selected ${wrong} sentence${wrong>1?"s":""} that ${wrong>1?"are":"is"} not a pull factor`:""}.`)}};
+ $("#go").onclick=next;
+};
+R.voyage=s=>{let k=0;
+ const draw=()=>{const e=VOYAGE[k];
+  app.innerHTML=`${head(s.si,"Ship’s Log")}<h2>${e.d}</h2><p><b>Health:</b></p><div class="meter"><i style="width:${Math.max(10,S.health/5*100)}%"></i></div><p style="margin-top:14px">${esc(e.t)}</p><div id="ch">${e.o.map((o,i)=>`<button class="choice" data-i="${i}">${esc(o[0])}</button>`).join("")}</div><div id="fb"></div>${contBtn(k<VOYAGE.length-1?"Next day at sea →":"Continue →")}`;
+  app.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{const o=e.o[+b.dataset.i];app.querySelectorAll(".choice").forEach(x=>x.disabled=true);b.classList.add("sel");S.health=Math.max(0,Math.min(5,S.health+o[1]));app.querySelector(".meter i").style.width=Math.max(10,S.health/5*100)+"%";$("#fb").innerHTML=`<div class="fb ${o[1]<0?"no":"ok"}">${esc(o[2])}</div>`;gate($("#go"),8,k<VOYAGE.length-1?"Next day at sea →":"Continue →")});
+  $("#go").onclick=()=>{clearT();if(++k<VOYAGE.length)draw();else next()}};
+ draw();
+};
+R.runner=s=>{
+ app.innerHTML=`${head(s.si,"Activity")}<h2>Stepping Ashore</h2><p>You step off the ship in New York with your trunk and all your savings. Three people approach you. <b>Who should you trust?</b></p><div id="ch">${shuffle(RUNNERS.map((r,i)=>({r,i}))).map(x=>`<button class="choice" data-i="${x.i}"><b>${esc(x.r.n)}</b><br>${esc(x.r.s)}</button>`).join("")}</div><div id="fb"></div>${contBtn()}`;
+ const all=[...app.querySelectorAll(".choice")];
+ all.forEach(b=>b.onclick=()=>{const r=RUNNERS[+b.dataset.i];
+  if(r.ok){b.classList.add("right");all.forEach(x=>x.disabled=true);$("#fb").innerHTML=`<div class="fb ok">${esc(r.r)}</div>`;$("#go").disabled=false}
+  else{S.sortMiss++;b.classList.add("wrong");$("#fb").innerHTML=`<div class="fb no" id="m"></div>`;lockFor(all.filter(x=>!x.classList.contains("wrong")),6,$("#m"),esc(r.r))}});
+ $("#go").onclick=next;
+};
+R.dest=s=>{
+ app.innerHTML=`${head(s.si,"Decision")}<h2>Where will you settle?</h2><p>A Castle Garden officer asks where you plan to go. Read every option, then choose your destination.</p><div class="grid2">${Object.entries(DESTS).map(([k,d])=>`<button class="pick" data-k="${k}"><b>${d.n}</b><span class="small">${d.d}</span></button>`).join("")}</div><div id="fb"></div>${contBtn()}`;
+ const go=$("#go");gate(go,15,"Continue →");go.disabled=true;let ready=false;every(()=>{if(go.textContent==="Continue →"){ready=true;go.disabled=!S.dest}},500);
+ app.querySelectorAll(".pick").forEach(b=>b.onclick=()=>{app.querySelectorAll(".pick").forEach(x=>x.classList.remove("on"));b.classList.add("on");S.dest=b.dataset.k;$("#fb").innerHTML=`<div class="fb ok">You buy a ticket to <b>${DESTS[S.dest].n}</b>. But first you need money. Like many immigrants, you will spend your first months working in New York.</div>`;if(ready)go.disabled=false});
+ go.onclick=next;
+};
+R.budget=s=>{let wk=0,sav=5,per=0;const GOAL=11,log=[];
+ const draw=()=>{const e=BUDGET[wk];
+  app.innerHTML=`${head(s.si,"Tenement Budget")}<h2>Week ${wk+1} of 4</h2>
+  <p class="small">Goal: save <b>${money(GOAL)}</b> for your ticket to ${DESTS[S.dest].n}. Each week: wages $7.00 − rent $2.00 − food $3.50 − coal, ice & lamp oil $0.75 = <b>+$0.75</b>${per?` · boarder +${money(per)}`:""}. <span class="mute">(Game numbers are simplified.)</span></p>
+  <div class="stats"><div>Savings<b>${money(sav)}</b></div><div>Goal<b>${money(GOAL)}</b></div></div>
+  <p>${esc(e.t)}</p><div id="ch">${e.o.map((o,i)=>`<button class="choice" data-i="${i}">${esc(o[0])}</button>`).join("")}</div><div id="fb"></div>${contBtn(wk<3?"Next week →":"See results →")}`;
+  app.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{const o=e.o[+b.dataset.i];app.querySelectorAll(".choice").forEach(x=>x.disabled=true);b.classList.add("sel");per+=o[2];const ch=0.75+per+o[1];sav+=ch;log.push([wk+1,o[0],ch]);$("#fb").innerHTML=`<div class="fb ok">${esc(o[3])}<br><b>This week: ${ch>=0?"+":""}${money(ch)} → savings ${money(sav)}</b></div>`;gate($("#go"),8,wk<3?"Next week →":"See results →")});
+  $("#go").onclick=()=>{clearT();if(++wk<4)draw();else done()}};
+ const done=()=>{S.savings=sav;const met=sav>=GOAL-0.001;
+  app.innerHTML=`${head(s.si,"Tenement Budget")}<h2>${met?"You made it!":"Not yet…"}</h2><table><thead><tr><th>Week</th><th>Your choice</th><th class="n">Change</th></tr></thead><tbody>${log.map(l=>`<tr><td>${l[0]}</td><td>${esc(l[1])}</td><td class="n">${l[2]>=0?"+":""}${money(l[2])}</td></tr>`).join("")}</tbody></table>
+  <p style="margin-top:14px">Final savings: <b>${money(sav)}</b> (goal ${money(GOAL)}).</p><p>${met?`You can buy your ticket to ${DESTS[S.dest].n}. Notice what it cost: crowding, lost wages, or a child’s schooling.`:`You will need to stay in the tenement longer. Many immigrant families spent years in the city before they could afford to move on, and many never left.`}</p>${contBtn()}`;
+  gate($("#go"),10,"Continue →");$("#go").onclick=next};
+ draw();
+};
+R.match=s=>{let selL=null,left=MATCH.length;
+ app.innerHTML=`${head(s.si,"Activity")}<h2>Match the Contribution</h2><p>Tap a name on the left, then tap the contribution that matches it.</p><div class="grid2"><div id="L">${shuffle(MATCH.map((m,i)=>({m,i}))).map(x=>`<button class="choice" data-i="${x.i}"><b>${esc(x.m[0])}</b></button>`).join("")}</div><div id="Rt">${shuffle(MATCH.map((m,i)=>({m,i}))).map(x=>`<button class="choice" data-i="${x.i}">${esc(x.m[1])}</button>`).join("")}</div></div><div id="fb"></div>${contBtn()}${docs(s.si)}`;
+ const L=[...app.querySelectorAll("#L .choice")],Rr=[...app.querySelectorAll("#Rt .choice")];
+ L.forEach(b=>b.onclick=()=>{L.forEach(x=>x.classList.remove("sel"));b.classList.add("sel");selL=b});
+ Rr.forEach(b=>b.onclick=()=>{if(!selL)return;
+  if(selL.dataset.i===b.dataset.i){[selL,b].forEach(x=>{x.classList.remove("sel");x.classList.add("right");x.disabled=true});selL=null;$("#fb").innerHTML="";if(--left===0){$("#fb").innerHTML=`<div class="fb ok"><b>All matched!</b></div>`;$("#go").disabled=false}}
+  else{S.sortMiss++;b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),450);selL.classList.remove("sel");selL=null;$("#fb").innerHTML=`<div class="fb no" id="m"></div>`;lockFor([...L,...Rr].filter(x=>!x.classList.contains("right")),4,$("#m"),"Not a match.")}});
+ $("#go").onclick=next;
+};
+R.journal=s=>{
+ app.innerHTML=`${s.final?`<div class="tag">Final Response</div>`:head(s.si,"Journal")}<h2>${s.final?"Your Immigrant Story":"Journal Entry"}</h2><p>${esc(P(s.p))}</p>${s.final?"":`<p class="small mute">Write at least ${s.min} words in complete sentences. Pasting is turned off.</p>`}<textarea id="tx" spellcheck="true" aria-label="Your response"></textarea><div class="wc" id="wc"></div>${contBtn("Save & continue →")}${s.si!=null?docs(s.si):""}`;
+ const tx=$("#tx"),go=$("#go");tx.value=S.journals[s.key]||"";
+ tx.onpaste=tx.ondrop=e=>{e.preventDefault()};
+ const chk=()=>{const w=tx.value.toLowerCase().match(/[a-zà-ÿ’']{2,}/g)||[],u=new Set(w).size,ok=w.length>=s.min&&u/Math.max(1,w.length)>=.45;
+  $("#wc").textContent=`${w.length} / ${s.min} words`+(w.length>=s.min&&!ok?" · Use more of your own different words.":"");go.disabled=!ok;S.journals[s.key]=tx.value};
+ tx.oninput=chk;chk();go.onclick=()=>{save();next()};
+};
+R.staarIntro=()=>{
+ app.innerHTML=`<div class="tag">STAAR Practice</div><h2>Show What You Know</h2><p>Answer ${STAAR.length} STAAR-style questions. <b>You get ONE try on each</b>, and you will not see whether you were right until the end. Read every answer choice before you lock in.</p>${contBtn("Start →")}`;
+ gate($("#go"),6,"Start →");$("#go").onclick=next;
+};
+R.staar=s=>{const q=STAAR[s.k],L=s.k%2===0?"ABCDE":"FGHJK";let pick=[];
+ app.innerHTML=`<div class="tag">STAAR Practice · Question ${s.k+1} of ${STAAR.length}</div>${q.stim?`<div class="stim">${q.stim}</div>`:""}<h3>${esc(q.q)}</h3><div id="ch">${q.o.map((o,i)=>`<button class="choice" data-i="${i}"><span class="lt">${q.multi?"ABCDE"[i]:L[i]}</span>${esc(o)}</button>`).join("")}</div>${contBtn("Lock in answer →")}`;
+ const all=[...app.querySelectorAll(".choice")],go=$("#go");
+ all.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+  if(q.multi){pick=pick.includes(i)?pick.filter(x=>x!==i):pick.length<2?[...pick,i]:pick}else pick=[i];
+  all.forEach(x=>x.classList.toggle("sel",pick.includes(+x.dataset.i)));go.disabled=pick.length!==(q.multi?2:1)});
+ go.onclick=()=>{const ok=q.multi?pick.length===2&&pick.every(p=>q.a.includes(p)):pick[0]===q.a;S.staar[s.k]={p:pick,ok:ok?1:0};next()};
+};
+R.review=()=>{const L=k=>k%2===0?"ABCDE":"FGHJK";const lt=(q,k,i)=>(q.multi?"ABCDE":L(k))[i];
+ const sc=Object.values(S.staar).filter(x=>x.ok).length;
+ app.innerHTML=`<div class="tag">STAAR Practice · Review</div><h2>You scored ${sc} of ${STAAR.length}</h2><p>Read each explanation, especially for any you missed.</p>${STAAR.map((q,k)=>{const r=S.staar[k]||{p:[],ok:0},cor=q.multi?q.a:[q.a];return `<div class="fb ${r.ok?"ok":"no"}"><b>${k+1}. ${r.ok?"Correct":"Missed"}</b> · You chose ${r.p.map(i=>lt(q,k,i)).join(" & ")||"—"} · Answer: ${cor.map(i=>lt(q,k,i)+" ("+esc(q.o[i])+")").join(" & ")}<br><span class="small">${esc(q.w)}</span></div>`}).join("")}${contBtn("See my landing card →")}`;
+ gate($("#go"),25,"See my landing card →");$("#go").onclick=next;
+};
+R.end=()=>{try{localStorage.removeItem(KEY)}catch(e){}
+ const ids=Object.keys(S.checks),first=ids.filter(k=>S.checks[k]===1).length,tot=STATIONS.reduce((a,s)=>a+s.q.length,0);
+ const sc=Object.values(S.staar).filter(x=>x.ok).length,m=Math.floor(S.secs/60),c=CHARS[S.char];
+ app.className="card cert";
+ app.innerHTML=`<div class="tag">Certificate of Arrival · United States of America</div><h1 style="font-size:clamp(30px,5vw,44px)">${esc(S.name)}</h1>
+ <p class="mute" style="margin:0">${esc(S.date)} · Played as ${c.name} of ${c.from} → ${DESTS[S.dest].n}</p>
+ <div class="stats"><div>STAAR score<b>${sc} / ${STAAR.length}</b></div><div>First-try checks<b>${first} / ${tot}</b></div><div>Activity misses<b>${S.sortMiss}</b></div><div>Time on task<b>${m} min</b></div><div>Savings goal<b>${S.savings>=10.999?"Met":"Not met"}</b></div></div>
+ <h3>Final response</h3><div class="doc" style="font-size:16px">${esc(S.journals.final||"")}</div>
+ <p class="fb ok" style="margin-top:16px"><b>Take a screenshot of this whole card</b> (name, date, and scores showing) and upload it to Google Classroom.</p>`;
+};
+
+function render(){clearT();app.className="card";const s=STEPS[S.i];R[s.t](s);
+ const f=Math.min(1,S.i/(STEPS.length-1)),x=110+f*760;$("#ship").setAttribute("transform",`translate(${x} 0)`);$("#trail").setAttribute("d",`M110 80 L${x-46} 80`);
+ $("#who").textContent=S.name?`${S.name}${S.char?" · as "+CHARS[S.char].name:""} · Step ${S.i} of ${STEPS.length-1}`:"German Immigration · 1840–1890";
+ if(S.i>0)save();window.scrollTo(0,0)}
+render();
+}
+</script></body></html>
