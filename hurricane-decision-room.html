@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hurricane Decision Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* VOICE: a tense emergency operations room, readable for 8th graders.
+   IDEA: a National Hurricane Center advisory bulletin on the mayor's desk.
+   PICTURE: a live forecast map with the cone of uncertainty, towns and the storm.
+   COLOUR and TYPE: deep Gulf blue, sand coast, hurricane red accent; Fredoka + Nunito (Science with Mrs. Lennon).
+   LAYOUT: status bar on top, map left, advisory panel right; stacks on phones. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef3f8,#0c1624);--card:light-dark(#ffffff,#14233a);--ink:light-dark(#10223a,#e9f0f8);
+ --muted:light-dark(#4d6075,#a9b9cc);--line:light-dark(#d6e0ea,#26395a);
+ --sea1:light-dark(#3a8fc8,#1b5d8c);--sea2:light-dark(#1d5f94,#0d3558);--land:light-dark(#efe5c4,#4a4632);--landline:light-dark(#c9b98a,#6d6646);
+ --red:light-dark(#d62839,#ff5a68);--red-soft:light-dark(#fde6e8,#3d1a20);
+ --teal:light-dark(#0b8a7a,#3fd1bd);--teal-soft:light-dark(#e0f4f1,#123a36);
+ --gold:light-dark(#b86a00,#ffb547);--gold-soft:light-dark(#fff1db,#3a2c12);
+ --blue:light-dark(#1d5f94,#7cc0f0);--blue-soft:light-dark(#e3eef8,#16304d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Fredoka",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}h2{font-size:clamp(24px,3vw,32px);font-weight:600}h3{font-size:20px;font-weight:600}
+p{margin:0}
+.top{background:var(--sea2);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.brand{font-family:"Fredoka";font-weight:600;font-size:18px;display:flex;gap:10px;align-items:center}
+.brand small{font-family:"Nunito";font-weight:700;opacity:.8;font-size:14px}
+.status{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:rgba(255,255,255,.14);border-radius:99px;padding:4px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 56px;display:grid;gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px);display:grid;gap:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.map{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--sea2);position:sticky;top:12px}
+.map svg{display:block;width:100%;height:auto}
+@media(max-width:860px){.map{position:static}}
+.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:800 17px "Nunito",sans-serif;border:0;border-radius:14px;padding:12px 22px;min-height:48px;cursor:pointer;background:var(--red);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.alt{background:var(--blue-soft);color:var(--blue)}
+.btn:focus-visible,.opt:focus-visible,.town:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,textarea{font:16px "Nunito",sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:130px;resize:vertical}
+label.lbl{font-weight:800;display:grid;gap:6px}
+.towns{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.town{text-align:left;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;display:grid;gap:4px}
+.town[aria-pressed=true]{border-color:var(--red);background:var(--red-soft)}
+.town b{font-family:"Fredoka";font-size:20px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--blue-soft);border-radius:12px;padding:8px 10px}
+.stat span{display:block;font-size:13px;font-weight:800;color:var(--muted)}
+.stat b{font-family:"Fredoka";font-size:20px;font-weight:600;color:var(--blue);line-height:1.15;display:block}
+.tag{display:inline-block;font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px;background:var(--red-soft);color:var(--red)}
+.step{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;min-height:48px;display:flex;gap:12px;justify-content:space-between;align-items:center}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-soft)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.opt[aria-pressed=true]{border-color:var(--red);background:var(--red-soft)}
+.opt .cost{font-weight:800;white-space:nowrap;color:var(--muted)}
+.opt small{display:block;color:var(--muted);font-size:14px}
+.fb{border-radius:12px;padding:12px 14px;background:var(--teal-soft)}
+.fb.no{background:var(--gold-soft)}
+.intel{font-weight:800;color:var(--teal)}
+.voice{background:var(--gold-soft);border-radius:14px;padding:14px;display:grid;gap:4px}
+.voice b{color:var(--gold)}
+.talk{border:2px dashed var(--blue);border-radius:14px;padding:14px;display:grid;gap:4px}
+.talk b{color:var(--blue);font-family:"Fredoka";font-weight:600;font-size:19px}
+.warn{color:var(--red);font-weight:800;font-size:15px}
+.gate{max-width:640px;margin:0 auto;text-align:center;justify-items:center}
+.gate input{max-width:280px;text-align:center;font-size:22px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.paper{background:#fbf8ef;color:#1b1b1b;border-radius:6px;padding:18px 20px;border-top:6px double #1b1b1b;display:grid;gap:6px}
+.paper .mast{font-family:Georgia,serif;font-weight:700;font-size:15px;border-bottom:1px solid #1b1b1b;padding-bottom:4px}
+.paper h2{font-family:Georgia,serif;font-weight:700;font-size:clamp(22px,3.4vw,34px);line-height:1.1}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.meters{grid-template-columns:minmax(0,1fr)}}
+.meter{background:var(--bg);border-radius:14px;padding:14px;display:grid;gap:6px}
+.meter span{font-weight:800;color:var(--muted);font-size:14px}
+.meter b{font-family:"Fredoka";font-size:32px;font-weight:600;line-height:1}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted)}
+.sev{font-weight:800;white-space:nowrap}
+.endcard{border:3px solid var(--red);max-width:860px;margin:0 auto;width:100%}
+.endhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline}
+.shot{background:var(--red);color:#fff;border-radius:12px;padding:10px 14px;font-weight:800;text-align:center}
+ol.tl{margin:0;padding-left:22px;display:grid;gap:4px}
+.quote{font-style:italic;background:var(--bg);border-radius:12px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.spin{transform-box:fill-box;transform-origin:center;animation:sp 6s linear infinite}@keyframes sp{to{transform:rotate(-360deg)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">🌀 Hurricane Decision Room <small>Science with Mrs. Lennon · TEKS 8.10C</small></div>
+  <div class="status" id="status"></div>
+</header>
+<main class="wrap" id="app"><p>Loading the emergency operations room…</p></main>
+<script>
+{
+const TOWNS=[
+ {id:'ps',name:'Port Sabine',x:120,y:96,pop:'18,000',d:'Refineries and a shipping port on the far west end of the coast.',sev:0,what:'Delia never came close. Port Sabine got a few rain showers and a sunny weekend.'},
+ {id:'mp',name:'Magnolia Point',x:320,y:100,pop:'42,000',d:'Beach town with a busy tourist boardwalk.',sev:1,what:'Delia turned east. Magnolia Point got 50 mph gusts, downed trees, 2 ft of water on the boardwalk and a day without power.'},
+ {id:'cb',name:'Coral Bay',x:520,y:100,pop:'65,000',d:'Biggest city on the coast. Low neighborhoods sit right on the bay.',sev:3,what:'The eye of Delia came ashore right at Coral Bay as a Category 4 with 140 mph winds and a 14 ft storm surge.'},
+ {id:'pk',name:'Pelican Key',x:655,y:132,pop:'6,000',d:'Barrier island linked to the mainland by one bridge.',sev:3,what:'Pelican Key sat on the right side of the eye, where winds push the most water ashore. A 16 ft surge flooded most of the island and washed out the bridge.'}];
+const SEV=['No impact','Minor','Moderate','Severe'];
+const ADV=[
+ {t:'5 days to possible landfall',cat:'Trop. Storm',wind:50,pres:1000,sst:'28°C',s:[400,410],c:[330,260],
+  note:'Tropical Storm Delia formed over warm Caribbean water. The track is still very uncertain, so the cone is wide.',
+  who:'Boardwalk business owner',say:'"This is Seafood Festival weekend, our biggest money-maker of the year. Do not cancel it over a storm that might not even come here."',
+  talk:'The cone is huge right now. Is it smarter to act early or wait for better information? What does acting early cost your town?',
+  q:'Where does a tropical cyclone get most of its energy?',o:['Warm ocean water evaporates, then releases heat when the water vapor condenses into clouds','Cold air blowing off the land','The Moon pulling on the ocean','Lightning inside the storm'],a:0,
+  why:'Warm ocean water evaporates into the air. When that water vapor condenses into clouds, it releases heat, and that heat powers the storm.',
+  intel:'Intel: Delia is over 28°C water, which is plenty warm to keep growing.'},
+ {t:'4 days to possible landfall',cat:'Category 1',wind:80,pres:985,sst:'29°C',s:[405,345],c:[330,200],
+  note:'Delia became a hurricane overnight. The center of the cone still points at Magnolia Point.',
+  who:'Hospital director',say:'"Moving our patients and nursing home residents safely takes about 3 days. If you wait, I can\'t promise we\'ll get everyone out."',
+  talk:'Some people need much more time to evacuate than others. Who in your town needs the most time, and should that change when you decide?',
+  q:'Hurricanes need ocean water of about 26.5°C (80°F) or warmer. Which water would most likely make Delia WEAKER?',o:['30°C water in the Gulf','29°C water near the coast','22°C water stirred up from deep below the surface','28°C water in the Caribbean'],a:2,
+  why:'Cooler water means less evaporation and less heat energy. Below about 26.5°C, a hurricane runs low on fuel and weakens.',
+  intel:'Intel: The water between Delia and the coast is 29–30°C. Nothing cool is ahead to weaken her.'},
+ {t:'3 days to possible landfall',cat:'Category 2',wind:100,pres:970,sst:'30°C',s:[420,285],c:[400,165],eddy:1,
+  note:'Delia is heading toward the Loop Current, a deep pool of very warm water. The cone shifted a little east.',
+  who:'Longtime resident',say:'"Last year the mayor made us evacuate and the storm missed. I spent $900 on a hotel for nothing. I\'m not leaving again."',
+  talk:'If people stop trusting evacuation orders, what could happen next time? How could a mayor keep people\'s trust?',
+  q:'Delia is about to cross the Loop Current, a deep layer of very warm water. What will most likely happen?',o:['Delia will weaken because the water is too deep','Delia will most likely strengthen because she has more warm water to pull energy from','Nothing, because water temperature does not affect hurricanes','Delia will stop moving'],a:1,
+  why:'Deep warm water is like a full gas tank. The storm stirs the ocean but only brings up more warm water, so it keeps getting energy and can strengthen fast.',
+  intel:'Intel: Forecasters warn Delia could rapidly intensify over the Loop Current.'},
+ {t:'2 days to possible landfall',cat:'Category 2',wind:105,pres:962,sst:'30°C',s:[455,235],c:[450,150],eddy:1,
+  note:'Computer models disagree. Some keep Delia aimed at Magnolia Point. Others turn her east toward Coral Bay and Pelican Key.',
+  who:'School superintendent',say:'"If you order an evacuation, I need to know now. Our school buses ARE the evacuation buses, and the drivers need time."',
+  talk:'The computer models disagree. When experts disagree, how should a leader decide what to do?',
+  q:'The air pressure in Delia\'s eye dropped from 985 mb to 962 mb. What does that tell forecasters?',o:['The storm is getting weaker','The storm is getting stronger, with faster winds','The storm is about to fall apart','The storm is moving away from land'],a:1,
+  why:'Lower pressure in the eye means a stronger storm. Air rushes in faster toward very low pressure, so the winds speed up.',
+  intel:'Intel: Pressure is still falling. Delia is still strengthening.'},
+ {t:'24 hours to landfall',cat:'Category 3',wind:120,pres:950,sst:'30°C',s:[500,190],c:[515,80],eddy:1,
+  note:'Delia is rapidly intensifying, and the newest track bends east toward Coral Bay. Tropical-storm-force winds arrive in about 12 hours.',
+  who:'Fisherman',say:'"I\'ve ridden out every storm for 40 years. I\'m staying with my boat."',
+  talk:'It is very late. Roads will be packed and winds arrive soon. Is a late evacuation better than none, or could it put people in danger on the road?',
+  q:'Which part of a hurricane usually pushes the most storm surge (ocean water) onto land?',o:['The eye, where the air is calm','The left side, far from the eye','The right side of the eye, where winds blow toward the shore','Storm surge is the same everywhere'],a:2,
+  why:'In the Northern Hemisphere, winds on the right side of the eye blow onshore and add to the storm\'s forward speed, piling the most water onto land.',
+  intel:'Intel: Towns just east (to the right) of where the eye comes ashore face the biggest surge.'}];
+const ACTS=[
+ {id:'wait',n:'Monitor the storm',c:0,d:'Keep watching. Spend nothing yet.'},
+ {id:'prep',n:'Prepare the town',c:1,d:'Open shelters, fill sandbags, put buses and supplies on standby.'},
+ {id:'vol',n:'Voluntary evacuation',c:2,d:'Ask people to leave. Many will. Many won\'t.'},
+ {id:'mand',n:'Mandatory evacuation',c:4,d:'Order everyone in the danger zone to leave. Close schools and businesses.'}];
+const CODES=['','','WIND','WARM','EYE','SURGE','LANDFALL'],MASTER='DELIA';
+const EFF=[1,1,1,.85,.6];
+const S={name:'',town:null,i:0,ans:[],pick:null,locked:false,acts:[],budget:10,prep:0,evac:0,vol:null,mand:null,master:false,reflect:''};
+const app=document.getElementById('app'),st=document.getElementById('status');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=()=>TOWNS.find(t=>t.id===S.town);
+const evacTxt=()=>S.evac===2?'Mandatory evacuation':S.evac===1?'Voluntary evacuation':'No evacuation';
+function status(){
+ if(!S.town){st.innerHTML='';return}
+ st.innerHTML=`<span class="pill">Mayor ${esc(S.name)} · ${esc(T().name)}</span><span class="pill">Budget $${S.budget}M</span><span class="pill">Prep ${S.prep}/3</span><span class="pill">${evacTxt()}</span>`}
+function go(html){app.innerHTML=html;status();window.scrollTo(0,0)}
+
+function map(i,o={}){
+ const a=ADV[Math.min(i,4)],sx=o.s?o.s[0]:a.s[0],sy=o.s?o.s[1]:a.s[1];
+ let past='';for(let k=0;k<i&&k<5;k++)past+=`<circle cx="${ADV[k].s[0]}" cy="${ADV[k].s[1]}" r="5" fill="#fff" opacity=".6"/>`;
+ let cone='';
+ if(!o.noCone){const[cx,w]=a.c;cone=`<path d="M${sx-14},${sy} L${cx-w},104 L${cx+w},104 L${sx+14},${sy} Z" fill="#fff" fill-opacity=".28" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/><path d="M${sx},${sy} L${cx},104" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 6"/>`}
+ const eddy=(a.eddy||o.eddy)?`<ellipse cx="470" cy="275" rx="130" ry="58" fill="#ff6a1f" fill-opacity=".6" stroke="#ffc27a" stroke-dasharray="4 4"/><text x="560" y="340" fill="#ffe2b8" font-size="15" font-weight="800" font-family="Nunito">Loop Current · 30°C</text>`:'';
+ const towns=TOWNS.map(t=>{const me=t.id===S.town;const isl=t.id==='pk';
+  return `${isl?`<ellipse cx="${t.x}" cy="${t.y}" rx="42" ry="8" style="fill:var(--land);stroke:var(--landline)"/>`:''}
+  ${me?`<circle cx="${t.x}" cy="${t.y}" r="15" fill="none" stroke="#ff5a68" stroke-width="3"/>`:''}
+  <circle cx="${t.x}" cy="${t.y}" r="7" fill="${me?'#d62839':'#10223a'}" stroke="#fff" stroke-width="2"/>
+  <text x="${t.x}" y="${isl?t.y+30:t.y-22}" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="17" style="fill:${isl?'#fff':'var(--ink)'}">${t.name}${me?' (you)':''}</text>`}).join('');
+ const lab=o.label||a.cat,lw=lab.length*8.6+20,ov=sx+38+lw>750,lx=ov?sx-lw+20:sx+38,ly=ov?sy+46:sy;
+ return `<svg viewBox="0 0 760 440" role="img" aria-label="Forecast map: ${esc(lab)} south of the coast, cone of uncertainty toward the towns">
+ <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea1)"/><stop offset="1" style="stop-color:var(--sea2)"/></linearGradient>
+ <radialGradient id="eye"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+ <rect width="760" height="440" fill="url(#sea)"/>
+ ${eddy}
+ <path d="M0,0 H760 V98 C700,104 680,84 620,92 C580,98 560,110 520,102 C470,92 420,112 370,106 C320,100 280,92 230,98 C180,104 140,90 90,96 C50,100 20,94 0,98 Z" style="fill:var(--land);stroke:var(--landline)" stroke-width="2"/>
+ <text x="24" y="425" fill="#cfe6f7" font-family="Fredoka" font-size="22" font-weight="600" opacity=".8">Gulf of Mexico</text>
+ ${cone}${past}${towns}
+ <g transform="translate(${sx},${sy})"><circle r="${o.big?46:36}" fill="url(#eye)"/>
+ <g class="spin"><path d="M0,-28 C18,-28 26,-12 22,2 M0,28 C-18,28 -26,12 -22,-2" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+ <circle r="7" style="fill:var(--sea2)" stroke="#fff" stroke-width="2"/></g>
+ <rect x="${lx}" y="${ly-14}" width="${lw}" height="28" rx="14" fill="#d62839"/>
+ <text x="${lx+10}" y="${ly+6}" fill="#fff" font-family="Nunito" font-weight="800" font-size="15">${esc(lab)}</text>
+ </svg>`}
+
+function start(){
+ go(`<section class="card"><p class="tag">Emergency Operations Center · Activated</p>
+ <h1>Hurricane Decision Room</h1>
+ <p style="max-width:65ch">A storm is building in the Gulf of Mexico. You are the mayor of a coastal town. Over the next five forecast advisories you'll read real storm data, answer science checks, and decide when (or whether) to evacuate. Nobody knows exactly where the storm will go. Neither will you.</p>
+ <label class="lbl">Your first and last name<input id="nm" autocomplete="off" maxlength="40" value="${esc(S.name)}"></label>
+ <div class="lbl">Choose your town (your teacher may assign one)</div>
+ <div class="towns">${TOWNS.map(t=>`<button class="town" data-t="${t.id}" aria-pressed="${S.town===t.id}"><b>${t.name}</b><span>Population ${t.pop}</span><span class="muted">${t.d}</span></button>`).join('')}</div>
+ <div class="row"><button class="btn" id="go" disabled>Enter the briefing room</button></div></section>`);
+ st.innerHTML='';
+ const nm=document.getElementById('nm'),b=document.getElementById('go');
+ const chk=()=>{b.disabled=!(nm.value.trim().length>1&&S.town)};
+ nm.addEventListener('input',()=>{S.name=nm.value.trim();chk()});
+ app.querySelectorAll('.town').forEach(x=>x.addEventListener('click',()=>{S.town=x.dataset.t;app.querySelectorAll('.town').forEach(y=>y.setAttribute('aria-pressed',y===x));chk()}));
+ b.addEventListener('click',()=>{S.name=nm.value.trim();brief()});chk()}
+
+function brief(){
+ const t=T();
+ go(`<div class="grid2"><div class="map">${map(0)}</div>
+ <section class="card"><p class="tag">Mayor's briefing</p><h2>Welcome, Mayor ${esc(S.name)}</h2>
+ <p>You lead <b>${t.name}</b> (population ${t.pop}). The white shape on the map is the <b>cone of uncertainty</b>: the storm's center will probably stay somewhere inside it. The cone shrinks as landfall gets closer.</p>
+ <p><b>You're balancing three things:</b> keeping residents <b>safe</b>, spending your <b>$10 million</b> emergency budget wisely, and keeping your town's <b>trust</b>. If you evacuate and the storm misses, people get angry. If you wait and it hits, people get hurt.</p>
+ <table><thead><tr><th>Each advisory, choose one action</th><th>Cost</th></tr></thead><tbody>${ACTS.map(a=>`<tr><td><b>${a.n}</b><br><span class="muted">${a.d}</span></td><td class="sev">$${a.c}M</td></tr>`).join('')}</tbody></table>
+ <p class="muted">Evacuations take time. Ordering one late means fewer people make it out. Once you order an evacuation, you can't take it back.</p>
+ <p><b>Each round:</b> read the data → answer the science check → talk with your team → lock your decision. Your teacher unlocks each new advisory so the whole class sees it together.</p>
+ <div class="row"><button class="btn" id="go">Open Advisory 1</button></div></section></div>`);
+ document.getElementById('go').addEventListener('click',()=>{S.i=0;adv()})}
+
+function adv(){
+ const a=ADV[S.i],n=S.i+1,ans=S.ans[S.i],done=ans!==undefined;
+ const qhtml=a.o.map((x,k)=>{let c='';if(done){if(k===a.a)c='right';else if(k===ans)c='wrong'}return `<button class="opt ${c}" data-k="${k}" ${done?'disabled':''}>${esc(x)}</button>`}).join('');
+ const fb=done?`<div class="fb ${ans===a.a?'':'no'}"><b>${ans===a.a?'Correct!':'Not quite.'}</b> ${a.why}${ans===a.a?`<p class="intel" style="margin-top:6px">✔ ${a.intel}</p>`:`<p class="muted" style="margin-top:6px">No bonus intel this round. Your forecasters missed it.</p>`}</div>`:'';
+ const late=n>=4?`<p class="warn">⚠ Late warning: with ${n===4?'2 days':'only 24 hours'} left, an evacuation ordered now gets ${n===4?'fewer':'far fewer'} people out.</p>`:'';
+ const acts=ACTS.map(x=>{const off=S.locked||x.c>S.budget||(x.id==='prep'&&S.prep>=3)||(x.id==='vol'&&S.evac>=1)||(x.id==='mand'&&S.evac>=2);
+  return `<button class="opt" data-a="${x.id}" aria-pressed="${S.pick===x.id}" ${off?'disabled style="opacity:.45"':''}><span><b>${x.n}</b><small>${x.d}</small></span><span class="cost">$${x.c}M</span></button>`}).join('');
+ go(`<div class="grid2"><div class="map">${map(S.i)}</div>
+ <section class="card"><div class="row" style="justify-content:space-between"><h2>Advisory ${n} of 5</h2><span class="tag">${a.t}</span></div>
+ <div class="stats"><div class="stat"><span>Strength</span><b>${a.cat}</b></div><div class="stat"><span>Winds</span><b>${a.wind} mph</b></div><div class="stat"><span>Pressure</span><b>${a.pres} mb</b></div><div class="stat"><span>Water temp</span><b>${a.sst}</b></div></div>
+ <p>${a.note}</p>
+ <div class="step"><h3>1 · Science check</h3><p><b>${a.q}</b></p><div class="opts" id="qo">${qhtml}</div>${fb}</div>
+ ${done?`<div class="step"><h3>2 · Talk it over</h3>
+  <div class="voice"><b>📞 ${a.who}</b><span>${a.say}</span></div>
+  <div class="talk"><b>Team talk</b><span>${a.talk}</span></div></div>
+ <div class="step"><h3>3 · Make your call</h3>${late}<div class="opts" id="ao">${acts}</div>
+  ${S.locked?`<div class="fb"><b>Decision locked:</b> ${ACTS.find(x=>x.id===S.pick).n}.</div><div class="row"><button class="btn" id="nx">${n<5?`Continue to Advisory ${n+1}`:'Continue to landfall'}</button></div>`
+  :`<div class="row"><button class="btn" id="lk" ${S.pick?'':'disabled'}>Lock decision</button><span class="muted">Talk with your team first. You can't undo this.</span></div>`}</div>`:''}
+ </section></div>`);
+ app.querySelectorAll('#qo .opt').forEach(b=>b.addEventListener('click',()=>{S.ans[S.i]=+b.dataset.k;adv()}));
+ app.querySelectorAll('#ao .opt').forEach(b=>b.addEventListener('click',()=>{if(S.locked)return;S.pick=b.dataset.a;adv()}));
+ const lk=document.getElementById('lk');if(lk)lk.addEventListener('click',lock);
+ const nx=document.getElementById('nx');if(nx)nx.addEventListener('click',()=>{const nextN=n+1;S.pick=null;S.locked=false;gate(nextN)})}
+
+function lock(){
+ const x=ACTS.find(a=>a.id===S.pick),n=S.i+1;
+ S.budget-=x.c;
+ if(x.id==='prep')S.prep++;
+ if(x.id==='vol'){S.evac=1;S.vol=n}
+ if(x.id==='mand'){S.evac=2;S.mand=n}
+ S.acts[S.i]=x.id;S.locked=true;adv()}
+
+function gate(n){
+ const go2=()=>{if(n<=5){S.i=n-1;adv()}else reveal()};
+ if(S.master)return go2();
+ const prev=ADV[Math.min(n-2,4)];
+ go(`<section class="card gate"><p class="tag">Stand by</p><h2>${n<=5?`Advisory ${n} is coming in…`:'Delia is making landfall…'}</h2>
+ <p>Wait for your teacher to give the class the code.</p>
+ <input id="cd" aria-label="Unlock code" autocomplete="off" maxlength="12"><p class="warn" id="er" aria-live="polite"></p>
+ <button class="btn" id="ub">Unlock</button>
+ <div class="talk" style="text-align:left;width:100%"><b>While you wait</b><span>${prev.talk}</span></div></section>`);
+ const cd=document.getElementById('cd'),er=document.getElementById('er');
+ const tryIt=()=>{const v=cd.value.trim().toUpperCase();if(v===MASTER){S.master=true;go2()}else if(v===CODES[n])go2();else er.textContent='That code doesn\'t match. Check with your teacher.'};
+ document.getElementById('ub').addEventListener('click',tryIt);cd.addEventListener('keydown',e=>{if(e.key==='Enter')tryIt()});cd.focus()}
+
+function outcome(){
+ const t=T(),sev=t.sev,mf=S.mand?.95*EFF[S.mand-1]:0,vf=S.vol?.55*EFF[S.vol-1]:0,frac=Math.max(mf,vf);
+ const danger=[0,.04,.35,.6][sev]*(1-.1*S.prep);
+ const safe=Math.round(100-(1-frac)*danger*100);
+ const spent=10-S.budget,dmg=Math.round([0,3,40,25][sev]*(1-.08*S.prep)*10)/10;
+ let tr=70;
+ if(sev>=2){tr+=S.mand?(S.mand<=3?20:S.mand===4?12:2):S.vol?-5:-30}
+ else if(sev===1){tr+=S.mand?-10:S.vol?5:-5;if(S.prep)tr+=5}
+ else{tr+=S.mand?-25:S.vol?-10:10;if(S.prep>=2)tr-=5}
+ tr=Math.max(0,Math.min(100,tr));
+ const N=t.name.toUpperCase();let h;
+ if(sev===0)h=S.mand?`"WE LEFT FOR NOTHING": ${N} FUMES AFTER DELIA MISSES`:S.vol?`DELIA MISSES ${N}; SOME QUESTION MAYOR'S CAUTION`:`${N} DODGES DELIA. MAYOR'S WAIT-AND-SEE PAYS OFF`;
+ else if(sev===1)h=S.mand?`DELIA ONLY BRUSHES ${N}. WAS THE EVACUATION WORTH IT?`:S.vol?`${N} RIDES OUT DELIA'S EDGE WITH MINOR DAMAGE`:S.prep?`TREES DOWN, POWER OUT, BUT ${N} WAS READY`:`TREES DOWN, POWER OUT: ${N} CAUGHT OFF GUARD`;
+ else h=S.mand?(S.mand<=3?`MAYOR'S EARLY CALL KEEPS ${N} SAFE FROM DELIA`:S.mand===4?`${N} EVACUATES JUST IN TIME AS DELIA SLAMS COAST`:`LAST-MINUTE EVACUATION JAMS ROADS AS DELIA HITS ${N}`):S.vol?`HALF OF ${N} STAYED. RESCUE CREWS WORK THROUGH THE NIGHT`:`${N} WAITED TOO LONG: RESCUE CREWS OVERWHELMED`;
+ return{safe,spent,dmg,tr,h,sev}}
+
+function reveal(){
+ const path=[[500,190],[506,165],[512,140],[518,118],[520,104]];let k=0;
+ const draw=()=>{go(`<div class="grid2"><div class="map">${map(5,{s:path[k],noCone:true,eddy:1,label:k<path.length-1?'Category 4 · 130 mph':'LANDFALL · Cat 4 · 140 mph',big:1})}</div>
+ <section class="card"><p class="tag">Landfall</p><h2>Delia came ashore at Coral Bay</h2>
+ <p>Over the Loop Current's deep warm water, Delia <b>rapidly intensified</b>: her winds jumped from 100 mph to 140 mph in under two days. At 2 a.m. the eye made landfall at Coral Bay as a <b>Category 4</b>. Over land, cut off from warm ocean water, she weakened within hours.</p>
+ ${k<path.length-1?'<p class="muted">Tracking the eye…</p>':`<table><thead><tr><th>Town</th><th>Impact</th><th>What happened</th></tr></thead><tbody>${TOWNS.map(t=>`<tr><td><b>${t.name}</b>${t.id===S.town?' (you)':''}</td><td class="sev" style="color:${['var(--teal)','var(--gold)','var(--gold)','var(--red)'][t.sev]}">${SEV[t.sev]}</td><td>${t.what}</td></tr>`).join('')}</tbody></table>
+ <div class="talk"><b>Class talk</b><span>Magnolia Point was in the center of the cone for three advisories, and the storm missed. Did Magnolia Point's mayor make a bad decision if they evacuated? Explain.</span></div>
+ <div class="row"><button class="btn" id="nx">See what happened to ${T().name}</button></div>`}</section></div>`);
+  const nx=document.getElementById('nx');if(nx)nx.addEventListener('click',results)};
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduce){k=path.length-1;draw();return}
+ const step=()=>{draw();if(k<path.length-1){k++;setTimeout(step,700)}};step()}
+
+function results(){
+ const r=outcome(),t=T();
+ const bar=(v,c)=>`<div class="bar"><i style="width:${v}%;background:${c}"></i></div>`;
+ go(`<section class="paper"><div class="mast">THE ${t.name.toUpperCase()} GAZETTE · SPECIAL STORM EDITION</div><h2>${r.h}</h2></section>
+ <section class="card"><h2>How ${t.name} came through</h2>
+ <div class="meters">
+  <div class="meter"><span>Residents safe</span><b>${r.safe}%</b>${bar(r.safe,'var(--teal)')}<span>${r.safe>=97?'Almost everyone was out of harm\'s way.':r.safe>=85?'Rescue crews had to reach some people who stayed.':'Many people were trapped and needed rescue.'}</span></div>
+  <div class="meter"><span>Money</span><b>$${r.spent}M prep</b><span>Storm damage: <b>$${r.dmg}M</b>${S.prep?` (your ${S.prep} prep action${S.prep>1?'s':''} cut damage by ${S.prep*8}%)`:''}</span></div>
+  <div class="meter"><span>Town trust</span><b>${r.tr}%</b>${bar(r.tr,'var(--gold)')}<span>${r.tr>=80?'People believe in you.':r.tr>=55?'Mixed feelings around town.':'People are angry. Will they listen next time?'}</span></div>
+ </div>
+ <h3>Your decisions</h3>
+ <table><thead><tr><th>Advisory</th><th>Storm</th><th>Science check</th><th>Your call</th></tr></thead><tbody>${ADV.map((a,k)=>`<tr><td>${k+1} · ${a.t.replace(' to possible landfall','').replace(' to landfall','')}</td><td>${a.cat}</td><td>${S.ans[k]===a.a?'✔':'✘'}</td><td>${ACTS.find(x=>x.id===S.acts[k]).n}</td></tr>`).join('')}</tbody></table>
+ <div class="talk"><b>Debrief questions</b><span>1. Which piece of storm data most changed your thinking? Why?<br>2. How did the warm ocean water change what Delia became?<br>3. A mayor in another town made the opposite choice from you. Find them. Who made the better decision, and how do you know?</span></div>
+ <div class="row"><button class="btn" id="nx">Write your reflection</button></div></section>`);
+ document.getElementById('nx').addEventListener('click',reflect)}
+
+function reflect(){
+ go(`<section class="card" style="max-width:820px;margin:0 auto;width:100%"><h2>Mayor's reflection</h2>
+ <p>If you could go back, would you make the same decisions? Use at least one piece of storm data (wind speed, pressure, water temperature or the cone) as evidence.</p>
+ <textarea id="rf" maxlength="600" aria-label="Your reflection">${esc(S.reflect)}</textarea>
+ <p class="muted" id="ct"></p>
+ <div class="row"><button class="btn" id="nx" disabled>Finish and show my end screen</button></div></section>`);
+ const rf=document.getElementById('rf'),b=document.getElementById('nx'),ct=document.getElementById('ct');
+ const chk=()=>{S.reflect=rf.value;const w=rf.value.trim().split(/\s+/).filter(Boolean).length;ct.textContent=w<15?`${w} words · write at least 15`:`${w} words`;b.disabled=w<15};
+ rf.addEventListener('input',chk);chk();b.addEventListener('click',end)}
+
+function end(){
+ const r=outcome(),t=T(),sc=ADV.filter((a,k)=>S.ans[k]===a.a).length;
+ const date=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ go(`<section class="card endcard"><div class="shot">📸 Screenshot this whole screen and upload it to Google Classroom.</div>
+ <div class="endhead"><h2>${esc(S.name)}</h2><b>${date}</b></div>
+ <p><b>Hurricane Decision Room</b> · Mayor of ${t.name} · Delia's impact here: <b>${SEV[t.sev]}</b></p>
+ <section class="paper"><div class="mast">THE ${t.name.toUpperCase()} GAZETTE</div><h2 style="font-size:clamp(19px,2.6vw,26px)">${r.h}</h2></section>
+ <div class="meters"><div class="meter"><span>Residents safe</span><b>${r.safe}%</b></div><div class="meter"><span>Prep spent / damage</span><b>$${r.spent}M / $${r.dmg}M</b></div><div class="meter"><span>Science checks</span><b>${sc} / 5</b></div></div>
+ <ol class="tl">${ADV.map((a,k)=>`<li>${a.t}: <b>${ACTS.find(x=>x.id===S.acts[k]).n}</b> <span class="muted">(science check ${S.ans[k]===a.a?'✔':'✘'})</span></li>`).join('')}</ol>
+ <div><b>My reflection</b><div class="quote">${esc(S.reflect.trim())}</div></div>
+ <p class="muted">Town trust: ${r.tr}% · TEKS 8.10C · Science with Mrs. Lennon</p></section>
+ <div class="row" style="justify-content:center"><button class="btn alt" id="rs">Back to my reflection</button></div>`);
+ document.getElementById('rs').addEventListener('click',reflect)}
+
+start();
+}
+</script>
+</body>
+</html>
