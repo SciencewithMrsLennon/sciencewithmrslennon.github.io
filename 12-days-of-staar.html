@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 Days of STAAR: A Christmas Countdown Review</title>
+<style>
+:root{--navy:#0F1B33;--navy2:#1B2749;--gold:#FBBF24;--red:#DC2626;--green:#15803D;--ink:#0F1B33;--paper:#FFFDF7}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff;background:#0F1B33 linear-gradient(170deg,#1F3159 0%,#14203d 55%,#2C1F52 100%) fixed;min-height:100vh;overflow-x:hidden}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 140px 80px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 150px,#fff,transparent),radial-gradient(2.5px 2.5px at 230px 200px,#fff,transparent),radial-gradient(1.5px 1.5px at 300px 40px,#fff,transparent);background-size:320px 260px;opacity:.55;animation:fall 14s linear infinite}
+@keyframes fall{from{background-position:0 0}to{background-position:60px 260px}}
+@media (prefers-reduced-motion:reduce){.snow{animation:none}}
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:24px 20px 48px}
+.kicker{font-weight:800;font-size:13px;letter-spacing:4px;color:var(--gold);text-transform:uppercase}
+h1{margin:6px 0 0;font-weight:900;font-size:clamp(40px,7vw,76px);line-height:.95;letter-spacing:-2px}
+h1 span{color:var(--gold)}
+h2{margin:0;font-weight:900;font-size:clamp(24px,4vw,36px);letter-spacing:-1px}
+.card{background:var(--paper);color:var(--ink);border-radius:20px;padding:24px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 26px;border-radius:14px;border:0;font:inherit;font-weight:800;font-size:18px;cursor:pointer;background:var(--gold);color:var(--ink);box-shadow:0 6px 0 #B7791F}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #B7791F}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 6px 0 #7F1D1D}
+.btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5);box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+label{font-weight:800}
+input[type=text]{font:inherit;font-size:20px;padding:12px 16px;border-radius:12px;border:3px solid #CBD5E1;width:100%;max-width:420px;color:var(--ink)}
+input[type=text]:focus{outline:none;border-color:var(--gold)}
+.hidden{display:none!important}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.pill{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:8px 14px;border-radius:999px;font-weight:800;font-size:15px}
+.pill b{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:720px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gift{position:relative;aspect-ratio:1/1;border-radius:16px;border:0;cursor:pointer;font:inherit;color:#fff;overflow:hidden;box-shadow:0 10px 22px rgba(0,0,0,.35);transition:transform .15s}
+.gift:hover:not([disabled]){transform:translateY(-4px) rotate(-1deg)}
+.gift .rib-v{position:absolute;top:0;bottom:0;left:50%;width:16%;transform:translateX(-50%);background:var(--gold)}
+.gift .rib-h{position:absolute;left:0;right:0;top:50%;height:16%;transform:translateY(-50%);background:var(--gold)}
+.gift .num{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46%;aspect-ratio:1/1;border-radius:50%;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:clamp(20px,3.6vw,34px);line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.gift .num small{font-size:clamp(9px,1.2vw,12px);letter-spacing:1px;font-weight:800;margin-bottom:2px}
+.gift .tag{position:absolute;left:8px;right:8px;bottom:8px;font-weight:800;font-size:clamp(10px,1.4vw,13px);text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.gift.locked{filter:grayscale(.75) brightness(.6);cursor:not-allowed}
+.gift.locked .num::after{content:"";position:absolute;inset:0}
+.gift.done .num{background:var(--gold)}
+.lock{font-size:11px;font-weight:800;letter-spacing:1px}
+.q{font-weight:700;font-size:clamp(18px,2.4vw,22px);line-height:1.45;margin:10px 0 18px}
+.choices{display:grid;gap:10px}
+.choice{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:54px;padding:12px 16px;border-radius:14px;border:3px solid #E2E8F0;background:#fff;color:var(--ink);font:inherit;font-weight:600;font-size:17px;cursor:pointer}
+.choice:hover:not([disabled]){border-color:var(--gold);background:#FFFBEB}
+.choice .L{flex:none;width:32px;height:32px;border-radius:50%;background:#1F3159;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.choice.right{border-color:var(--green);background:#ECFDF5}
+.choice.right .L{background:var(--green)}
+.choice.wrong{border-color:var(--red);background:#FEF2F2}
+.choice.wrong .L{background:var(--red)}
+.fb{margin-top:16px;border-radius:14px;padding:14px 16px;font-weight:600;font-size:16px;line-height:1.5}
+.fb.ok{background:#ECFDF5;border:2px solid var(--green)}
+.fb.no{background:#FEF2F2;border:2px solid var(--red)}
+.chip{display:inline-block;font-weight:800;font-size:12px;letter-spacing:1.5px;padding:5px 10px;border-radius:999px;background:#1F3159;color:#fff}
+.chip.gold{background:var(--gold);color:var(--ink)}
+.dots{display:flex;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;background:#CBD5E1}
+.dot.on{background:var(--gold)}
+.cert{text-align:center;border:6px double var(--gold)}
+.big{font-weight:900;font-size:clamp(44px,8vw,80px);line-height:1;color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.small{font-size:13px;opacity:.85}
+.tree{display:block;margin:0 auto;max-width:340px;width:100%}
+.note{background:#FEF3C7;color:var(--ink);border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px}
+.teacher{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;font-size:14px}
+.teacher input{font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;width:140px}
+.teacher button{font:inherit;font-size:14px;font-weight:700;padding:8px 12px;border-radius:8px;border:2px solid rgba(255,255,255,.4);background:transparent;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+<main class="wrap">
+
+<!-- START -->
+<section id="s-start">
+  <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between;margin-top:20px">
+    <div style="flex:1 1 420px">
+      <div class="kicker">Science with Mrs. Lennon · Grade 8 STAAR Science</div>
+      <h1>12 Days <span>of STAAR</span></h1>
+      <p style="font-size:20px;font-weight:600;max-width:520px;line-height:1.5;color:#E6ECF8">A Christmas countdown review. Open one gift a day, answer 3 STAAR-style questions and earn an ornament for the tree.</p>
+    </div>
+    <svg width="200" height="230" viewBox="0 0 200 230" aria-hidden="true" style="flex:none">
+      <polygon points="100,18 112,44 140,46 118,63 126,90 100,74 74,90 82,63 60,46 88,44" fill="#FBBF24"/>
+      <polygon points="100,60 40,140 70,140 25,200 175,200 130,140 160,140" fill="#15803D"/>
+      <rect x="88" y="200" width="24" height="24" fill="#7C2D12"/>
+      <circle cx="80" cy="120" r="8" fill="#DC2626"/><circle cx="122" cy="132" r="8" fill="#FBBF24"/><circle cx="64" cy="176" r="8" fill="#60A5FA"/><circle cx="104" cy="168" r="8" fill="#DC2626"/><circle cx="142" cy="182" r="8" fill="#FBBF24"/>
+    </svg>
+  </div>
+  <div class="card" style="max-width:620px;margin-top:20px">
+    <label for="nm">Type your first and last name</label>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px">
+      <input type="text" id="nm" autocomplete="off" placeholder="First Last">
+      <button class="btn" id="startBtn">Start</button>
+    </div>
+    <p class="small" style="margin:12px 0 0">Your progress is saved on this device. Use the same name each day to pick up where you left off.</p>
+  </div>
+</section>
+
+<!-- CALENDAR -->
+<section id="s-cal" class="hidden">
+  <div class="topbar">
+    <div>
+      <div class="kicker">12 Days of STAAR</div>
+      <h2 id="calHi">Merry review!</h2>
+    </div>
+    <div class="row" style="justify-content:flex-end">
+      <span class="pill">Days done <b id="calDone">0</b>/12</span>
+      <span class="pill">Score <b id="calScore">0</b>/36</span>
+    </div>
+  </div>
+  <p style="margin:0 0 18px;color:#E6ECF8;font-weight:600">Open today's gift. Each new day unlocks after you finish the one before it.</p>
+  <div class="grid" id="grid"></div>
+  <div class="row" style="margin-top:24px">
+    <button class="btn red hidden" id="finaleBtn">See your finished tree</button>
+    <button class="btn ghost" id="switchBtn">Switch student</button>
+  </div>
+  <div class="teacher">
+    <label for="tcode" style="font-weight:700">Teacher code</label>
+    <input type="text" id="tcode" autocomplete="off">
+    <button id="tBtn">Unlock all days</button>
+    <span id="tMsg" aria-live="polite"></span>
+  </div>
+</section>
+
+<!-- DAY -->
+<section id="s-day" class="hidden">
+  <div class="topbar">
+    <div>
+      <div class="kicker" id="dayKicker">Day 1</div>
+      <h2 id="dayTitle">Title</h2>
+    </div>
+    <div class="row">
+      <span class="chip gold" id="dayTeks">TEKS</span>
+      <div class="dots" id="dayDots" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <span class="chip" id="dayTopic">Topic</span>
+      <span style="font-weight:800;color:#475569" id="qCount">Question 1 of 3</span>
+    </div>
+    <div class="q" id="qText"></div>
+    <div class="choices" id="qChoices"></div>
+    <div id="qFb" class="fb hidden" aria-live="polite"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px">
+      <button class="btn hidden" id="nextBtn">Next</button>
+    </div>
+  </div>
+  <div class="row" style="margin-top:18px;justify-content:flex-start">
+    <button class="btn ghost" id="backBtn">Back to calendar</button>
+  </div>
+</section>
+
+<!-- DAY DONE -->
+<section id="s-done" class="hidden">
+  <div class="card cert" style="max-width:640px;margin:20px auto 0">
+    <div class="kicker" style="color:#B45309">12 Days of STAAR · Science with Mrs. Lennon</div>
+    <div class="big" id="doneDay">DAY 1</div>
+    <div style="font-weight:900;font-size:26px;margin-top:4px">COMPLETE!</div>
+    <svg id="doneOrn" width="110" height="120" viewBox="0 0 110 120" aria-hidden="true" style="display:block;margin:14px auto"></svg>
+    <div style="font-weight:800;font-size:22px" id="doneTitle"></div>
+    <div style="font-size:18px;margin-top:12px"><b>Name:</b> <span id="doneName"></span></div>
+    <div style="font-size:18px;margin-top:4px"><b>Date:</b> <span id="doneDate"></span></div>
+    <div style="font-size:20px;margin-top:10px"><b>First-try score:</b> <span id="doneScore" style="font-weight:900;color:#15803D"></span></div>
+    <div class="note" style="margin-top:16px">Take a screenshot of this screen and upload it to Google Classroom.</div>
+  </div>
+  <div class="row" style="margin-top:20px">
+    <button class="btn" id="doneBack">Back to calendar</button>
+  </div>
+</section>
+
+<!-- FINALE -->
+<section id="s-final" class="hidden">
+  <div class="card cert" style="max-width:700px;margin:20px auto 0">
+    <div class="kicker" style="color:#B45309">12 Days of STAAR · Science with Mrs. Lennon</div>
+    <div class="big" style="font-size:clamp(34px,6vw,56px)">Countdown complete!</div>
+    <svg class="tree" id="finalTree" viewBox="0 0 340 330" aria-hidden="true"></svg>
+    <div style="font-size:18px"><b>Name:</b> <span id="finName"></span></div>
+    <div style="font-size:18px;margin-top:4px"><b>Date:</b> <span id="finDate"></span></div>
+    <div style="font-size:22px;margin-top:10px"><b>Total first-try score:</b> <span id="finScore" style="font-weight:900;color:#15803D"></span></div>
+    <div class="note" style="margin-top:16px">Take a screenshot of this screen and upload it to Google Classroom.</div>
+  </div>
+  <div class="row" style="margin-top:20px">
+    <button class="btn" id="finBack">Back to calendar</button>
+  </div>
+</section>
+
+</main>
+<script>
+const DAYS = [{"title": "Santa's Workshop Chemistry", "topic": "Atoms in chemical formulas", "teks": "7.6B", "cat": "Matter & Energy", "icon": "flask", "qs": [{"q": "An elf labels a jar of dry ice 3CO<sub>2</sub>. How many oxygen atoms are in 3CO<sub>2</sub>?", "c": ["2", "3", "5", "6"], "a": 3, "why": "The coefficient 3 multiplies the 2 oxygen atoms in each molecule: 3 × 2 = 6."}, {"q": "How many atoms in total are in one formula unit of Ca(OH)<sub>2</sub>?", "c": ["3", "4", "5", "6"], "a": 2, "why": "The subscript 2 outside the parentheses doubles O and H: 1 Ca + 2 O + 2 H = 5 atoms."}, {"q": "Santa's sleigh runners are salted with 2NaCl. How many sodium (Na) atoms are shown?", "c": ["1", "2", "3", "4"], "a": 1, "why": "Each NaCl has 1 Na. The coefficient 2 means 2 units, so there are 2 Na atoms."}]}, {"title": "The Cocoa Lab", "topic": "Conservation of mass", "teks": "8.6E", "cat": "Matter & Energy", "icon": "mug", "qs": [{"q": "Reactants with a mass of 80 g react inside a sealed jar. Nothing can enter or leave. What is the mass of the products?", "c": ["Less than 80 g", "Exactly 80 g", "More than 80 g", "It depends on the color of the products"], "a": 1, "why": "In a closed system, atoms are only rearranged, so the total mass stays 80 g."}, {"q": "Baking soda and vinegar fizz in an open cup. The mass drops from 250 g to 247 g. What best explains this?", "c": ["3 g of matter was destroyed", "A gas escaped into the air", "The cup got lighter", "Mass is not conserved in chemical reactions"], "a": 1, "why": "The cup is an open system. The carbon dioxide gas that formed escaped, so it was not weighed."}, {"q": "2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O. Which statement shows this equation follows the law of conservation of mass?", "c": ["There are 2 molecules on each side", "Each side has 4 H atoms and 2 O atoms", "The products have more atoms than the reactants", "Water is heavier than hydrogen"], "a": 1, "why": "Both sides have the same number of each type of atom: 4 hydrogen and 2 oxygen."}]}, {"title": "The Great Sleigh Pull", "topic": "Net force and acceleration", "teks": "8.7A", "cat": "Force, Motion & Energy", "icon": "sleigh", "qs": [{"q": "The reindeer pull the sleigh forward with 400 N. Friction pushes back with 150 N. What is the net force?", "c": ["150 N backward", "250 N forward", "400 N forward", "550 N forward"], "a": 1, "why": "Opposite forces subtract: 400 N − 150 N = 250 N in the direction of the larger force."}, {"q": "Two elves push sleds with the same force. Sled A has a mass of 10 kg and Sled B has a mass of 40 kg. Which statement is true?", "c": ["Sled A accelerates more", "Sled B accelerates more", "They accelerate the same", "Neither sled accelerates"], "a": 0, "why": "With the same force, the object with less mass has greater acceleration (F = ma)."}, {"q": "The sleigh glides at a constant speed in a straight line. What must be true about the forces on it?", "c": ["The forces are balanced", "The forward force is bigger", "There are no forces at all", "Friction is bigger than the forward force"], "a": 0, "why": "Constant speed in a straight line means no acceleration, so the net force is zero: the forces are balanced."}]}, {"title": "Snowball Showdown", "topic": "Newton's laws of motion", "teks": "8.7B", "cat": "Force, Motion & Energy", "icon": "snowball", "qs": [{"q": "Santa's sleigh stops suddenly and the presents slide forward. Which law explains this?", "c": ["Newton's first law (inertia)", "Newton's second law", "Newton's third law", "The law of conservation of mass"], "a": 0, "why": "Objects in motion stay in motion unless a force acts on them. The presents keep moving forward."}, {"q": "An ice skater pushes on a wall and glides backward. Which law explains this?", "c": ["Newton's first law", "Newton's second law", "Newton's third law", "The law of gravity"], "a": 2, "why": "For every action there is an equal and opposite reaction. The wall pushes back on the skater."}, {"q": "An elf throws a snowball and a heavy snowman head with the same force. Which statement is true?", "c": ["Both accelerate the same", "The snowball accelerates more", "The snowman head accelerates more", "Neither one accelerates"], "a": 1, "why": "Same force, less mass = more acceleration. The light snowball speeds up more."}]}, {"title": "Jingle Bell Waves", "topic": "Characteristics of waves", "teks": "8.8A", "cat": "Force, Motion & Energy", "icon": "bell", "qs": [{"q": "Which change makes a jingle bell's sound wave louder?", "c": ["A larger amplitude", "A smaller amplitude", "A longer time between waves", "A lower speed"], "a": 0, "why": "Amplitude is related to the energy of a wave. Bigger amplitude = louder sound."}, {"q": "In the sound wave from a bell, the air particles move back and forth in the same direction the wave travels. What type of wave is this?", "c": ["Transverse", "Longitudinal", "Electromagnetic", "Surface"], "a": 1, "why": "In longitudinal waves, particles vibrate parallel to the direction the wave moves."}, {"q": "What is the wavelength of a wave?", "c": ["The height of a crest", "The distance from one crest to the next crest", "The number of waves per second", "The speed of the wave"], "a": 1, "why": "Wavelength is the distance between matching points, such as crest to crest."}]}, {"title": "Christmas Light Spectrum", "topic": "Uses of electromagnetic waves", "teks": "8.8B", "cat": "Force, Motion & Energy", "icon": "lights", "qs": [{"q": "Airport security scans wrapped presents to see what is inside. Which electromagnetic wave do they use?", "c": ["Radio waves", "Infrared", "X-rays", "Visible light"], "a": 2, "why": "X-rays pass through soft materials, so they show the objects inside a package."}, {"q": "A TV remote changes the channel to a Christmas movie. Which electromagnetic wave does it use?", "c": ["Gamma rays", "Infrared", "Ultraviolet", "X-rays"], "a": 1, "why": "Most TV remotes send infrared signals."}, {"q": "Which electromagnetic wave has the shortest wavelength and highest energy?", "c": ["Radio waves", "Microwaves", "Visible light", "Gamma rays"], "a": 3, "why": "Gamma rays are at the high-frequency, short-wavelength end of the spectrum."}]}, {"title": "North Pole Plate Patrol", "topic": "Plate tectonics", "teks": "7.10B", "cat": "Earth & Space", "icon": "mountain", "qs": [{"q": "Two plates move apart under the ocean and new crust forms. What feature forms here?", "c": ["A mid-ocean ridge", "A deep trench", "A tall mountain range", "A transform fault"], "a": 0, "why": "At a divergent boundary, magma rises between separating plates and builds a mid-ocean ridge."}, {"q": "Two continental plates collide. What feature most likely forms?", "c": ["A mid-ocean ridge", "A tall mountain range", "A rift valley", "A hot spot island chain"], "a": 1, "why": "Continental crust is not dense enough to sink, so it crumples upward into mountains like the Himalayas."}, {"q": "Two plates slide past each other sideways. What is this boundary most known for?", "c": ["Volcanoes", "New ocean crust", "Earthquakes", "Subduction"], "a": 2, "why": "Transform boundaries, like the San Andreas Fault, cause earthquakes as the plates grind past each other."}]}, {"title": "Snow Day Forecast", "topic": "Weather", "teks": "8.10A", "cat": "Earth & Space", "icon": "snowflake", "qs": [{"q": "A cold front moves through town. What weather change is most likely?", "c": ["Temperatures drop and storms or snow are possible", "Temperatures rise for several days", "Skies clear and humidity increases", "Nothing changes"], "a": 0, "why": "Cold, dense air pushes warm air up quickly, causing a temperature drop and often storms or snow."}, {"q": "What is the main source of energy that drives Earth's weather?", "c": ["Earth's core", "The Moon", "The Sun", "Ocean tides"], "a": 2, "why": "The Sun heats Earth unevenly, which causes winds, the water cycle and weather."}, {"q": "Warm, moist air rises and cools. What happens next?", "c": ["Water vapor condenses to form clouds", "The air gets warmer", "Water evaporates faster", "The air sinks back down"], "a": 0, "why": "Cooling air can hold less water vapor, so it condenses into droplets that form clouds."}]}, {"title": "Star on Top", "topic": "Life cycle of stars and the H-R diagram", "teks": "8.9A", "cat": "Earth & Space", "icon": "star", "qs": [{"q": "Where do all stars begin their life cycle?", "c": ["In a black hole", "In a nebula", "In a white dwarf", "In a supernova"], "a": 1, "why": "Stars form when gravity pulls together gas and dust in a nebula."}, {"q": "On an H-R diagram, where are the hottest stars found?", "c": ["On the left side", "On the right side", "At the very bottom only", "In the center only"], "a": 0, "why": "Temperature increases toward the left on an H-R diagram, where the blue-white stars are."}, {"q": "Our Sun is a medium-sized star. What will it become at the end of its life?", "c": ["A black hole", "A neutron star", "A white dwarf", "A supernova"], "a": 2, "why": "Sun-like stars become red giants, then shed their outer layers and leave a white dwarf."}]}, {"title": "Galaxy Gift Wrap", "topic": "Galaxies", "teks": "8.9B", "cat": "Earth & Space", "icon": "galaxy", "qs": [{"q": "What type of galaxy is the Milky Way?", "c": ["Elliptical", "Irregular", "Spiral", "Ring-shaped only"], "a": 2, "why": "The Milky Way is a spiral galaxy (a barred spiral) with arms that wind out from the center."}, {"q": "A galaxy has no clear shape. What type of galaxy is it?", "c": ["Spiral", "Elliptical", "Irregular", "Barred spiral"], "a": 2, "why": "Irregular galaxies have no regular shape."}, {"q": "Which best describes an elliptical galaxy?", "c": ["Flat disk with spiral arms", "Round or oval with mostly older stars", "No shape at all", "Only young blue stars"], "a": 1, "why": "Elliptical galaxies are round to oval and have mostly older stars with little gas and dust."}]}, {"title": "Reindeer Food Web", "topic": "Food webs and succession", "teks": "8.12A, 8.12B", "cat": "Organisms & Environments", "icon": "reindeer", "qs": [{"q": "In a food web, which way do the arrows point?", "c": ["From the predator to the prey", "From the organism eaten to the organism that eats it", "From the largest animal to the smallest", "From the consumer to the producer"], "a": 1, "why": "Arrows show the flow of energy, from the food to the eater."}, {"q": "Reindeer in the tundra eat lichen. What role does the lichen play in the food web?", "c": ["Producer", "Primary consumer", "Secondary consumer", "Decomposer"], "a": 0, "why": "Lichen makes its own food through photosynthesis, so it is a producer."}, {"q": "A forest burns, but the soil is left behind. What usually grows back first?", "c": ["Tall trees", "Grasses and wildflowers", "Only moss on bare rock", "Nothing ever grows back"], "a": 1, "why": "In secondary succession, grasses and small plants return first, then shrubs, then trees."}]}, {"title": "Arctic Survival", "topic": "Cells and adaptations", "teks": "8.13A, 8.13C", "cat": "Organisms & Environments", "icon": "fox", "qs": [{"q": "Which organelle releases energy from food for a reindeer's muscle cells?", "c": ["Chloroplast", "Cell wall", "Mitochondrion", "Vacuole"], "a": 2, "why": "Mitochondria carry out cellular respiration, releasing energy from sugar."}, {"q": "A Christmas tree's needle cells have a structure that animal cells do not. Which one?", "c": ["Cell membrane", "Cell wall", "Nucleus", "Mitochondria"], "a": 1, "why": "Plant cells have a rigid cell wall. Animal cells do not."}, {"q": "Arctic foxes with white winter coats survive more often than foxes with darker coats. Why?", "c": ["White fur is warmer than dark fur", "White fur helps them blend in with snow, so they survive and reproduce more", "Foxes choose to change their fur color", "Darker foxes move to warmer places"], "a": 1, "why": "Camouflage is an adaptation. Foxes that blend in catch more prey and avoid predators, so they pass on the trait."}]}];
+const CODE = "SANTA";
+const COLORS = ["#DC2626","#15803D","#2563EB","#7C3AED","#DC2626","#15803D","#2563EB","#7C3AED","#DC2626","#15803D","#2563EB","#7C3AED"];
+const ORN = ["#DC2626","#FBBF24","#60A5FA","#A78BFA","#34D399","#F472B6","#DC2626","#FBBF24","#60A5FA","#A78BFA","#34D399","#F472B6"];
+let student = "", state = {done:{}, unlocked:false}, cur = {d:0, q:0, firstTry:true, score:0};
+const $ = id => document.getElementById(id);
+function key(){ return "twelveDaysSTAAR_" + student.trim().toLowerCase(); }
+function load(){ try{ const s = localStorage.getItem(key()); if(s){ state = JSON.parse(s); state.done = state.done || {}; } else state = {done:{}, unlocked:false}; }catch(e){ state = state || {done:{}, unlocked:false}; } }
+function save(){ try{ localStorage.setItem(key(), JSON.stringify(state)); }catch(e){} }
+function today(){ return new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}); }
+function show(id){ ["s-start","s-cal","s-day","s-done","s-final"].forEach(s => $(s).classList.toggle("hidden", s !== id)); window.scrollTo(0,0); }
+function total(){ return Object.values(state.done).reduce((a,b)=>a+b.score,0); }
+function doneCount(){ return Object.keys(state.done).length; }
+function isOpen(i){ return state.unlocked || i === 0 || state.done[i-1] !== undefined || state.done[i] !== undefined; }
+function ornSVG(color, n){ return '<line x1="55" y1="4" x2="55" y2="20" stroke="#94A3B8" stroke-width="3"/><rect x="44" y="16" width="22" height="12" rx="3" fill="#FBBF24"/><circle cx="55" cy="70" r="42" fill="'+color+'"/><path d="M22 50 Q55 38 88 50" stroke="#fff" stroke-width="5" fill="none" opacity=".7"/><path d="M22 94 Q55 106 88 94" stroke="#fff" stroke-width="5" fill="none" opacity=".7"/><text x="55" y="80" text-anchor="middle" font-family="Inter,Arial" font-weight="900" font-size="30" fill="#fff">'+n+'</text>'; }
+
+function renderCal(){
+  $("calHi").textContent = "Merry review, " + student.split(" ")[0] + "!";
+  $("calDone").textContent = doneCount(); $("calScore").textContent = total();
+  const g = $("grid"); g.innerHTML = "";
+  DAYS.forEach((d,i) => {
+    const b = document.createElement("button");
+    const open = isOpen(i), done = state.done[i] !== undefined;
+    b.className = "gift" + (open ? "" : " locked") + (done ? " done" : "");
+    b.style.background = COLORS[i];
+    b.disabled = !open;
+    b.setAttribute("aria-label", "Day " + (i+1) + ": " + d.title + (done ? ", done, score " + state.done[i].score + " of 3" : open ? ", open" : ", locked"));
+    b.innerHTML = '<span class="rib-v"></span><span class="rib-h"></span><span class="num"><small>DAY</small>' + (i+1) + '</span><span class="tag">' + (done ? "★ " + state.done[i].score + "/3" : open ? d.title : "Locked") + '</span>';
+    b.onclick = () => startDay(i);
+    g.appendChild(b);
+  });
+  $("finaleBtn").classList.toggle("hidden", doneCount() < 12);
+}
+function startDay(i){
+  cur = {d:i, q:0, firstTry:true, score:0};
+  const d = DAYS[i];
+  $("dayKicker").textContent = "Day " + (i+1) + " of 12 · " + d.cat;
+  $("dayTitle").textContent = d.title;
+  $("dayTeks").textContent = "TEKS " + d.teks;
+  $("dayTopic").textContent = d.topic;
+  renderQ(); show("s-day");
+}
+function renderQ(){
+  const d = DAYS[cur.d], q = d.qs[cur.q];
+  $("qCount").textContent = "Question " + (cur.q+1) + " of 3";
+  $("qText").innerHTML = q.q;
+  $("dayDots").innerHTML = [0,1,2].map(k => '<span class="dot' + (k < cur.q ? " on" : "") + '"></span>').join("");
+  const c = $("qChoices"); c.innerHTML = "";
+  q.c.forEach((t,k) => {
+    const b = document.createElement("button");
+    b.className = "choice";
+    b.innerHTML = '<span class="L">' + "ABCD"[k] + '</span><span>' + t + '</span>';
+    b.onclick = () => pick(k, b);
+    c.appendChild(b);
+  });
+  $("qFb").classList.add("hidden"); $("nextBtn").classList.add("hidden");
+  cur.firstTry = true;
+}
+function pick(k, btn){
+  const q = DAYS[cur.d].qs[cur.q];
+  const fb = $("qFb");
+  if(k === q.a){
+    if(cur.firstTry) cur.score++;
+    btn.classList.add("right");
+    document.querySelectorAll(".choice").forEach(b => b.disabled = true);
+    fb.className = "fb ok"; fb.innerHTML = "<b>" + (cur.firstTry ? "Correct!" : "Got it!") + "</b> " + q.why;
+    $("nextBtn").textContent = cur.q < 2 ? "Next question" : "Open my ornament";
+    $("nextBtn").classList.remove("hidden"); $("nextBtn").focus();
+  } else {
+    cur.firstTry = false;
+    btn.classList.add("wrong"); btn.disabled = true;
+    fb.className = "fb no"; fb.innerHTML = "<b>Not quite.</b> Look back at the question and try another answer. Only first tries count toward your score.";
+  }
+}
+function next(){
+  if(cur.q < 2){ cur.q++; renderQ(); return; }
+  const prev = state.done[cur.d];
+  if(!prev) state.done[cur.d] = {score: cur.score, date: today()};
+  save();
+  const sc = state.done[cur.d].score;
+  $("doneDay").textContent = "DAY " + (cur.d+1);
+  $("doneTitle").textContent = DAYS[cur.d].title + " · TEKS " + DAYS[cur.d].teks;
+  $("doneName").textContent = student; $("doneDate").textContent = today();
+  $("doneScore").textContent = sc + " / 3" + (prev ? " (first attempt)" : "");
+  $("doneOrn").innerHTML = ornSVG(ORN[cur.d], cur.d+1);
+  show("s-done");
+}
+function finale(){
+  const t = $("finalTree");
+  let s = '<polygon points="170,6 182,34 212,36 189,54 197,82 170,66 143,82 151,54 128,36 158,34" fill="#FBBF24"/>';
+  s += '<polygon points="170,50 80,150 120,150 50,240 110,240 30,300 310,300 230,240 290,240 220,150 260,150" fill="#15803D"/>';
+  s += '<rect x="155" y="300" width="30" height="26" fill="#7C2D12"/>';
+  const pos = [[170,100],[140,135],[200,135],[110,180],[170,175],[230,180],[90,225],[150,220],[210,222],[250,230],[110,270],[230,272]];
+  pos.forEach((p,i) => { s += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="15" fill="'+ORN[i]+'" stroke="#fff" stroke-width="2"/><text x="'+p[0]+'" y="'+(p[1]+5)+'" text-anchor="middle" font-family="Inter,Arial" font-weight="900" font-size="13" fill="#fff">'+(i+1)+'</text>'; });
+  t.innerHTML = s;
+  $("finName").textContent = student; $("finDate").textContent = today();
+  $("finScore").textContent = total() + " / 36";
+  show("s-final");
+}
+$("startBtn").onclick = () => {
+  const v = $("nm").value.trim();
+  if(v.length < 2 || v.indexOf(" ") < 0){ $("nm").focus(); $("nm").style.borderColor = "#DC2626"; $("nm").placeholder = "First and last name, please"; return; }
+  student = v; load(); renderCal(); show("s-cal");
+};
+$("nm").addEventListener("keydown", e => { if(e.key === "Enter") $("startBtn").click(); });
+$("nextBtn").onclick = next;
+$("backBtn").onclick = () => { renderCal(); show("s-cal"); };
+$("doneBack").onclick = () => { renderCal(); show("s-cal"); };
+$("finBack").onclick = () => { renderCal(); show("s-cal"); };
+$("finaleBtn").onclick = finale;
+$("switchBtn").onclick = () => { student = ""; $("nm").value = ""; show("s-start"); };
+$("tBtn").onclick = () => {
+  if($("tcode").value.trim().toUpperCase() === CODE){ state.unlocked = true; save(); renderCal(); $("tMsg").textContent = "All 12 days unlocked."; }
+  else $("tMsg").textContent = "That code didn't work.";
+};
+</script>
+</body>
+</html>
