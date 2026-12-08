@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jet Stream City: Open-World Weather Missions</title>
+<style>
+:root{--ink:#f3f6ff;--muted:#aab4d4;--cyan:#00e0ff;--gold:#ffd23f;--red:#ff3b5c;--green:#2fe08a;--pink:#ff4fd8;--panel:#121528}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:#05060c;color:var(--ink);font-family:"Trebuchet MS",Verdana,system-ui,sans-serif;min-height:100vh}
+#wrap{max-width:1100px;margin:0 auto;padding:8px}
+#game{outline:none;position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border:3px solid #23284a;border-radius:8px;user-select:none;-webkit-user-select:none}
+#cv{width:100%;height:100%;display:block}
+.hd{font-family:Impact,"Arial Black",sans-serif;letter-spacing:1px;text-transform:uppercase}
+/* HUD */
+#hud{position:absolute;inset:0;pointer-events:none;font-size:14px}
+.hbox{position:absolute;background:rgba(5,6,14,.78);border:2px solid rgba(255,255,255,.15);border-radius:8px;padding:8px 10px}
+#hmis{left:10px;top:10px;max-width:42%}
+#hmis .lv{font-family:Impact,"Arial Black",sans-serif;font-size:13px;letter-spacing:2px}
+#hmis .mn{font-family:Impact,"Arial Black",sans-serif;font-size:22px;line-height:1.1;text-transform:uppercase}
+#hmis .ob{font-size:14px;color:#dfe6ff;margin-top:4px;line-height:1.35}
+#htime{left:50%;top:10px;transform:translateX(-50%);font-family:Impact,"Arial Black",sans-serif;font-size:30px;padding:4px 16px;display:none}
+#htime.low{color:var(--red);animation:pulse .6s infinite}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.1)}}
+#mini{position:absolute;right:10px;top:10px;width:220px;height:144px;border:2px solid rgba(255,255,255,.3);border-radius:8px;background:#000}
+#hwind{left:10px;bottom:10px}
+#hwind b{font-family:Impact,"Arial Black",sans-serif;font-size:16px;letter-spacing:1px}
+#hstat{right:10px;bottom:10px;text-align:right}
+#hstat .sp{font-family:Impact,"Arial Black",sans-serif;font-size:28px;line-height:1}
+#htoast{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);background:rgba(5,6,14,.9);border:2px solid var(--gold);color:#fff;padding:8px 16px;border-radius:8px;font-weight:bold;opacity:0;transition:opacity .3s;text-align:center;max-width:80%}
+#htoast.show{opacity:1}
+#hkeys{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:12px;color:#cfd8ff;background:rgba(5,6,14,.6);padding:4px 10px;border-radius:6px;white-space:nowrap}
+/* touch pad */
+#pad{position:absolute;inset:auto 0 60px 0;display:none;justify-content:space-between;padding:0 14px;pointer-events:none}
+#pad .grp{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:4px;pointer-events:auto}
+#pad button{background:rgba(35,42,74,.75);border:2px solid rgba(255,255,255,.35);color:#fff;font-size:20px;border-radius:10px;touch-action:none}
+#pad button:active{background:var(--cyan);color:#000}
+/* modal */
+#modal{position:absolute;inset:0;background:rgba(3,4,10,.82);display:none;align-items:center;justify-content:center;padding:14px;overflow:auto}
+#modal.on{display:flex}
+.mbox{background:linear-gradient(160deg,#171b36,#0d1024);border:3px solid #2c3462;border-radius:12px;max-width:760px;width:100%;padding:18px 20px;max-height:100%;overflow:auto;animation:pop .2s ease-out}
+@keyframes pop{from{transform:scale(.95);opacity:0}}
+.mbox h2{margin:0 0 8px;font-family:Impact,"Arial Black",sans-serif;letter-spacing:1px;text-transform:uppercase;font-size:28px}
+.paper{background:#fff;color:#141830;border-radius:10px;padding:14px 16px;font-size:16px;line-height:1.5}
+.paper b{color:#5b21b6}
+.paper table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
+.paper td,.paper th{border:1px solid #c9cde3;padding:5px 7px;text-align:left}.paper th{background:#eef0ff}
+.tip{background:#fff6cc;border-left:6px solid #ffb703;padding:8px 12px;border-radius:6px;margin-top:8px;font-size:15px}
+.dg{text-align:center;margin:6px 0}.dg svg{max-width:100%;height:auto;border:2px solid #c9cde3;border-radius:8px}
+.chief{display:flex;gap:14px;align-items:flex-start}
+.chief .face{flex:0 0 90px;text-align:center;font-size:12px;color:var(--gold);font-weight:bold}
+.btn{font-family:Impact,"Arial Black",sans-serif;text-transform:uppercase;letter-spacing:1px;font-size:20px;border:none;cursor:pointer;color:#05060c;background:linear-gradient(90deg,var(--cyan),#8ff4ff);padding:11px 24px;border-radius:8px;box-shadow:0 4px 0 #00606e}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #00606e}
+.btn.gold{background:linear-gradient(90deg,var(--gold),#ffe98a);box-shadow:0 4px 0 #6b5200}
+.btn.red{background:linear-gradient(90deg,var(--red),#ff8fa0);color:#fff;box-shadow:0 4px 0 #6b0018}
+.btn.dark{background:#262c52;color:#fff;box-shadow:0 4px 0 #000}
+.btn:disabled{filter:grayscale(1) brightness(.6)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.sp-b{justify-content:space-between}.center{text-align:center}
+.qtext{font-size:18px;line-height:1.5}
+.qtext table{border-collapse:collapse;margin:8px 0}.qtext td,.qtext th{border:1.5px solid #9aa1c7;padding:4px 9px;text-align:center}.qtext th{background:#eef0ff}
+.choices{display:grid;gap:8px;margin-top:10px}
+.ch{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#fff;border:3px solid #d5d9ee;border-radius:8px;padding:9px 12px;font-size:16px;cursor:pointer;color:#141830;font-family:inherit;line-height:1.4}
+.ch:hover:not(:disabled){border-color:#7c3aed}
+.ch .lt{flex:0 0 26px;height:26px;border-radius:6px;background:#141830;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.ch.picked{border-color:#4361ee;background:#eef1ff}.ch.correct{border-color:#16a457;background:#dcffe9}.ch.wrong{border-color:#d62839;background:#ffe1e4}
+.fb{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:16px;line-height:1.5;display:none}
+.fb.good{display:block;background:#dcffe9;border:2px solid #16a457}.fb.bad{display:block;background:#ffe9eb;border:2px solid #d62839}
+.fb b.h{display:block;font-size:18px}
+.dots{display:flex;gap:6px;justify-content:center;margin:10px 0}.dots i{width:22px;height:6px;border-radius:3px;background:#2c3462}.dots i.on{background:var(--cyan)}
+input[type=text]{font-size:18px;padding:10px 12px;border:2px solid #2c3462;background:#05060c;color:#fff;border-radius:8px;width:300px;font-family:inherit}
+.logo{font-family:Impact,"Arial Black",sans-serif;font-size:76px;line-height:.9;letter-spacing:2px;background:linear-gradient(180deg,#fff,#ff9cf0 45%,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(4px 4px 0 #1a0a3a)}
+.logo2{font-family:Impact,"Arial Black",sans-serif;font-size:22px;letter-spacing:5px;color:var(--cyan)}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid #2c3462;cursor:pointer}.sw.on{border-color:#fff;box-shadow:0 0 0 3px var(--cyan)}
+.lvls{display:grid;gap:6px;margin:10px 0}
+.lvl{display:flex;justify-content:space-between;align-items:center;background:#1a1f40;border-left:6px solid #444;padding:8px 12px;border-radius:6px}
+.lvl.done{border-left-color:var(--green)}.lvl.cur{border-left-color:var(--cyan);background:#1d2650}
+.cert{background:linear-gradient(170deg,#fffdf4,#f3ecff);color:#141830;border:8px solid #141830;outline:4px solid #7c3aed;padding:18px;text-align:center}
+.cert h1{font-family:Impact,"Arial Black",sans-serif;font-size:34px;color:#5b21b6;margin:4px 0;text-transform:uppercase}
+.cert .nm{font-family:Impact,"Arial Black",sans-serif;font-size:38px;border-bottom:4px solid #5b21b6;display:inline-block;padding:0 18px;margin:4px 0;text-transform:uppercase}
+.cert table{margin:8px auto;border-collapse:collapse;font-size:15px}.cert td{padding:4px 12px;border-bottom:1px solid #d9cdf0;text-align:left}
+.datechip{display:inline-block;background:#141830;color:var(--gold);font-weight:bold;padding:6px 14px;border-radius:6px;margin:6px 0}
+.below{display:flex;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.tbtn{background:#1a1f40;border:2px solid #2c3462;color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;font-family:inherit;font-weight:bold}
+@media (max-width:760px){#hmis{max-width:55%}#hmis .mn{font-size:16px}#mini{width:150px;height:98px}.logo{font-size:46px}#hkeys{display:none}}
+@media print{body{background:#fff}.noprint{display:none}}
+</style>
+</head>
+<body>
+<div id="wrap">
+ <div id="game" tabindex="0">
+  <canvas id="cv" width="1280" height="720"></canvas>
+  <div id="hud">
+   <div class="hbox" id="hmis"><div class="lv" id="hlv">LEVEL 1</div><div class="mn" id="hmn">Jet Stream City</div><div class="ob" id="hob"></div></div>
+   <div class="hbox" id="htime">1:00</div>
+   <canvas id="mini" width="220" height="144"></canvas>
+   <div class="hbox" id="hwind"><div style="font-size:11px;color:var(--muted)">YOU ARE IN</div><b id="hband">Westerlies</b><div id="hwd" style="font-size:12px"></div></div>
+   <div class="hbox" id="hstat"><div class="sp" id="hpts">0</div><div style="font-size:11px;color:var(--muted)">DATA POINTS</div><div id="hacc" style="font-size:12px"></div></div>
+   <div id="htoast"></div>
+   <div id="hkeys">▲ gas · ▼ brake/reverse · ◀ ▶ steer · SPACE handbrake · M map · P pause</div>
+  </div>
+  <div id="pad" class="noprint"><div class="grp"><span></span><button data-k="u">▲</button><span></span><button data-k="l">◀</button><button data-k="d">▼</button><button data-k="r">▶</button></div><div class="grp" style="grid-template-columns:repeat(2,64px)"><button data-k="b" style="grid-row:span 2">BRAKE</button><button data-k="m" style="grid-row:span 2">MAP</button></div></div>
+  <div id="focusov" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,4,10,.55);cursor:pointer;z-index:5"><div class="hbox" style="position:static;font-size:22px;text-align:center;padding:16px 22px;border-color:var(--gold)"><b class="hd" style="font-size:28px;color:var(--gold)">🖱️ Click here to take the wheel</b><br><span style="font-size:15px">Then drive with the arrow keys or W A S D</span></div></div>
+  <div id="modal"><div class="mbox" id="mbox"></div></div>
+ </div>
+ <div class="below noprint"><span>🎮 Arrow keys / WASD to drive · SPACE handbrake · M full map · P pause · Answer with A–D</span><span><button class="tbtn" id="bsound">🔊 Sound</button> <button class="tbtn" id="bfull">⛶ Full screen</button></span></div>
+</div>
+<script>
+"use strict";
+/* ===== PLACES (tile coords) ===== */
+const PLACES={
+ pinecrest:{x:12,y:27,name:"Pinecrest"},westerly:{x:34,y:27,name:"Westerly City"},midland:{x:56,y:27,name:"Midland"},riverton:{x:78,y:27,name:"Riverton"},harborview:{x:98,y:27,name:"Harborview"},
+ frostport:{x:56,y:7,name:"Frostport"},mesa:{x:56,y:40,name:"Mesa Seca"},palmkey:{x:34,y:52,name:"Palm Key"},tradeharbor:{x:78,y:52,name:"Trade Harbor"},equator:{x:56,y:67,name:"Equator Bay"},
+ hq:{x:34,y:31,name:"Weather Center HQ"}
+};
+/* bands: rows -> name, wind vector (px/s) */
+const BANDS=[
+ {y0:0,y1:13,name:"Polar Easterlies",lat:"60°–90°N",wind:[-55,8],desc:"Cold wind blows FROM the east → toward the west",ground:["#e8eef3","#dfe7ee"],speck:"#c9d6e2"},
+ {y0:14,y1:16,name:"Subpolar Low (60°N)",lat:"≈60°N",wind:[0,0],desc:"Rising air · low pressure · clouds & rain",ground:["#9fb59a","#98ae93"],speck:"#87a082"},
+ {y0:17,y1:38,name:"Prevailing Westerlies",lat:"30°–60°N",wind:[60,-6],desc:"Wind blows FROM the west → toward the east",ground:["#6fae55","#69a64f"],speck:"#5d9645"},
+ {y0:39,y1:42,name:"Horse Latitudes (30°N)",lat:"≈30°N",wind:[0,0],desc:"Sinking dry air · high pressure · calm · deserts",ground:["#e2c98f","#dcc288"],speck:"#cbb075"},
+ {y0:43,y1:62,name:"Trade Winds",lat:"0°–30°N",wind:[-50,22],desc:"Wind blows FROM the northeast → toward the southwest",ground:["#b8c46a","#b0bc62"],speck:"#9fab55"},
+ {y0:63,y1:71,name:"Doldrums (Equator)",lat:"≈0°",wind:[0,0],desc:"Rising warm air · low pressure · calm · daily rain",ground:["#3f8f4a","#3b8846"],speck:"#2f7a3b"}
+];
+
+/* ===== DIAGRAMS ===== */
+function diagGlobal(){
+ const band=(y,h,c,t,arr)=>`<rect x="0" y="${y}" width="460" height="${h}" fill="${c}"/><text x="10" y="${y+h/2+5}" font-size="13" font-family="Verdana" font-weight="bold" fill="#111">${t}</text>${arr}`;
+ const arrowL=(y)=>[230,300,370].map(x=>`<path d="M${x+28} ${y} H${x}" stroke="#c0392b" stroke-width="4"/><path d="M${x+10} ${y-7} L${x-2} ${y} L${x+10} ${y+7}" fill="none" stroke="#c0392b" stroke-width="4"/>`).join("");
+ const arrowR=(y)=>[230,300,370].map(x=>`<path d="M${x} ${y} H${x+28}" stroke="#1f4f8a" stroke-width="4"/><path d="M${x+18} ${y-7} L${x+30} ${y} L${x+18} ${y+7}" fill="none" stroke="#1f4f8a" stroke-width="4"/>`).join("");
+ const arrowSW=(y)=>[230,300,370].map(x=>`<path d="M${x+26} ${y-12} L${x} ${y+8}" stroke="#c0392b" stroke-width="4"/><path d="M${x+2} ${y-6} L${x-2} ${y+10} L${x+14} ${y+10}" fill="none" stroke="#c0392b" stroke-width="4"/>`).join("");
+ return `<svg viewBox="0 0 460 300" width="460">
+ ${band(0,60,"#e8eef3","Polar Easterlies 60°–90°N",arrowL(30))}
+ ${band(60,14,"#9fb59a","",`<text x="10" y="71" font-size="11" font-family="Verdana" fill="#111">60°N · rising air · LOW pressure</text>`)}
+ ${band(74,86,"#9ed98a","Prevailing Westerlies 30°–60°N",arrowR(117))}
+ ${band(160,16,"#e2c98f","",`<text x="10" y="172" font-size="11" font-family="Verdana" fill="#111">30°N horse latitudes · sinking air · HIGH pressure</text>`)}
+ ${band(176,94,"#d6dc8e","NE Trade Winds 0°–30°N",arrowSW(222))}
+ ${band(270,30,"#6fbf7a","",`<text x="10" y="290" font-size="11" font-family="Verdana" fill="#111">Equator · doldrums · rising air · LOW pressure</text>`)}
+ </svg>`;
+}
+function diagCells(){
+ return `<svg viewBox="0 0 460 230" width="460"><rect width="460" height="230" fill="#eaf4ff"/>
+ <rect y="200" width="460" height="30" fill="#8a6a4a"/>
+ ${[["Hadley cell",330,"0°–30°"],["Ferrel cell",190,"30°–60°"],["Polar cell",60,"60°–90°"]].map(([n,x,l],i)=>`<ellipse cx="${x+50}" cy="120" rx="62" ry="58" fill="none" stroke="${["#c0392b","#1f4f8a","#7209b7"][i]}" stroke-width="4" stroke-dasharray="${i==1?"8 6":"0"}"/><text x="${x+10}" y="124" font-size="13" font-family="Verdana" font-weight="bold">${n}</text><text x="${x+26}" y="142" font-size="11" font-family="Verdana">${l}</text>`).join("")}
+ ${TX2(388,214,"Equator (0°)")}${TX2(268,214,"30°")}${TX2(140,214,"60°")}${TX2(10,214,"Pole (90°)")}
+ <path d="M432 190 V40" stroke="#c0392b" stroke-width="3"/><path d="M425 52 L432 38 L439 52" fill="none" stroke="#c0392b" stroke-width="3"/>${TX2(380,30,"warm air rises")}
+ <path d="M290 40 V190" stroke="#c0392b" stroke-width="3"/><path d="M283 178 L290 192 L297 178" fill="none" stroke="#c0392b" stroke-width="3"/>${TX2(232,30,"air sinks (HIGH)")}
+ </svg>`;
+}
+function TX2(x,y,s,c,sz){return `<text x="${x}" y="${y}" font-size="${sz||11}" font-family="Verdana" fill="${c||"#111"}" font-weight="bold">${s}</text>`}
+function diagWeatherMap(){
+ const towns=[["Pinecrest",50],["Westerly City",150],["Midland",250],["Riverton",350],["Harborview",440]];
+ return `<svg viewBox="0 0 500 260" width="500"><rect width="500" height="260" fill="#f4f1e6"/>
+ <path d="M470 0 H500 V260 H470 Q480 130 470 0Z" fill="#9ccbe8"/>
+ ${[70,95,120].map(r=>`<ellipse cx="350" cy="120" rx="${r*0.7}" ry="${r*0.55}" fill="none" stroke="#777" stroke-width="1.5"/>`).join("")}
+ ${[90,130].map(r=>`<ellipse cx="55" cy="125" rx="${r*0.7}" ry="${r*0.65}" fill="none" stroke="#777" stroke-width="1.5"/>`).join("")}
+ <text x="44" y="112" font-size="34" font-family="Verdana" font-weight="bold" fill="#1f4f8a">H</text>
+ <text x="337" y="108" font-size="34" font-family="Verdana" font-weight="bold" fill="#c0392b">L</text>
+ <path d="M345 125 Q300 175 205 235" stroke="#1f4f8a" stroke-width="4" fill="none"/>
+ ${[[322,148],[296,170],[268,192],[240,212]].map(([x,y])=>`<path d="M${x} ${y} l14 4 l-10 10Z" fill="#1f4f8a"/>`).join("")}
+ <path d="M360 120 Q410 125 455 150" stroke="#c0392b" stroke-width="4" fill="none"/>
+ ${[[385,121],[420,130],[445,143]].map(([x,y])=>`<path d="M${x-7} ${y} a7 7 0 0 1 14 0Z" fill="#c0392b" transform="rotate(20 ${x} ${y})"/>`).join("")}
+ ${towns.map(([n,x],i)=>`<circle cx="${x}" cy="${i==3?150:170}" r="6" fill="#111"/><text x="${x-28}" y="${i==3?168:190}" font-size="12" font-family="Verdana" font-weight="bold">${n}</text>`).join("")}
+ <text x="8" y="250" font-size="11" font-family="Verdana" fill="#333">Gray lines = isobars · ▲ blue = cold front · ◗ red = warm front · West ← → East</text></svg>`;
+}
+
+/* ===== LEVELS ===== */
+const LEVELS=[
+{name:"Level 1",title:"Rookie Runner",topic:"Uneven heating & global convection",color:"#00e0ff",
+ brief:[
+  {h:"Welcome to Jet Stream City, Wind Runner!",b:"I’m <b>Chief Nova</b>, head of the Weather Center. A swarm of rogue <b>Squall Drones</b> has scrambled our forecast network. You’ll drive the <b>Wind Runner</b> truck across the whole map to complete missions and get the forecasts back online.<div class='tip'>🗺️ This map is built like Earth’s wind belts! The <b>top</b> is near the North Pole and the <b>bottom</b> is the equator. The wind in each zone really pushes your truck.</div>"},
+  {h:"Uneven Heating Drives Everything",b:"• The Sun heats the <b>equator</b> the most → warm air <b>rises</b> → <b>LOW pressure</b>.<br>• Cooler air <b>sinks</b> → <b>HIGH pressure</b>.<br>• Air moves from <b>high to low pressure</b> → that’s <b>wind</b>.<br>On a global scale, this creates giant loops of rising and sinking air called <b>convection cells</b>."},
+  {h:"Three Loops in Each Hemisphere",b:"<div class='dg'>"+"__CELLS__"+"</div>• <b>Rising air</b> at the equator (0°) and near 60° → <b>low pressure</b>, clouds, rain.<br>• <b>Sinking air</b> near 30° and at the poles → <b>high pressure</b>, dry. Many of the world’s deserts are near 30°."}
+ ],
+ missions:[
+  {name:"First Drive",type:"goto",desc:"Drive east along Main Highway to the Weather Center HQ in Westerly City.",target:"hq",hint:"Use the arrow keys or WASD. Follow the yellow arrow!",
+   qs:[{q:"Why does air near the equator rise?",c:["The Sun heats it the most, so it expands and becomes less dense","It is pulled up by the Moon","Cold ocean water pushes it up","Air at the equator is heavier than other air"],a:0,e:"Direct sunlight heats equator air the most. Warm air is <b>less dense</b>, so it <b>rises</b>, creating low pressure."}]},
+  {name:"Data Sweep",type:"collect",desc:"Squall Drones scattered 4 data pods around Westerly City. Collect them all!",pods:[[28,21],[40,22],[29,33],[40,33]],
+   qs:[{q:"Which statement best explains why global winds exist?",c:["The Sun heats Earth’s surface unevenly, creating pressure differences","Earth’s magnetic field pushes the air","Mountains create all of Earth’s wind","Ocean waves push air across the planet"],a:0,e:"Uneven heating → differences in <b>air pressure</b> → air moves from high to low pressure."},
+    {q:"At about 30°N and 30°S, air from high in the atmosphere sinks back down. What conditions form there?",c:["High pressure and dry weather — many deserts","Low pressure and heavy rain","Constant hurricanes","Very strong winds year-round"],a:0,e:"Sinking air <b>warms and dries</b>, making <b>high pressure</b> with few clouds. The Sahara and many deserts are near 30°."},
+    {q:"Which TWO places have rising air and low pressure?",c:["Near the equator","Near 60° latitude","Near 30° latitude","At the North Pole","In the horse latitudes"],a:[0,1],multi:true,e:"Air <b>rises</b> at the equator and near 60°, giving <b>low pressure</b>, clouds, and rain."},
+    {q:"The surface winds that blow from about 30° latitude back toward the equator are called —",c:["trade winds","prevailing westerlies","polar easterlies","the jet stream"],a:0,e:"The <b>trade winds</b> complete the loop of the Hadley cell by flowing back toward the equator."}]},
+  {name:"Desert Delivery",type:"goto",time:75,desc:"Deliver the data to the Mesa Seca Observatory near 30°N before time runs out!",target:"mesa",
+   qs:[{q:"Mesa Seca sits near 30°N and is a desert. Which explanation is best?",c:["Air sinks at 30°, warms, and dries out, so few clouds form","It is too close to the equator to rain","Mountains block all wind from reaching it","Ocean currents bring cold rain there"],a:0,e:"At 30° the air of the convection cells <b>sinks</b>. Sinking air warms and holds its moisture, so skies stay <b>clear and dry</b>."}]}
+ ]},
+{name:"Level 2",title:"Wind Belt Runner",topic:"Coriolis effect & global wind belts",color:"#2fe08a",
+ brief:[
+  {h:"The Coriolis Effect",b:"Earth spins, so moving air <b>curves</b>:<br>• to the <b>right</b> in the Northern Hemisphere<br>• to the <b>left</b> in the Southern Hemisphere<br>That’s why global winds blow at an angle instead of straight north–south."},
+  {h:"Global Wind Belts",b:"<div class='dg'>__GLOBAL__</div><table><tr><th>Belt</th><th>Where</th><th>Blows from</th></tr><tr><td><b>Trade winds</b></td><td>0°–30°</td><td>the east (NE in N. Hemisphere)</td></tr><tr><td><b>Prevailing westerlies</b></td><td>30°–60°</td><td>the west → carries U.S. weather west to east</td></tr><tr><td><b>Polar easterlies</b></td><td>60°–90°</td><td>the east, cold</td></tr></table>"},
+  {h:"Coach’s Key",b:"<div class='tip'>⭐ Winds are <b>named for the direction they come FROM</b>. A <b>west</b> wind (westerly) blows <b>toward the east</b>.<br>⭐ Watch your truck: in the westerlies it gets pushed <b>east</b>; in the trades and polar easterlies it gets pushed <b>west</b>.</div>"}
+ ],
+ missions:[
+  {name:"Polar Run",type:"goto",time:80,desc:"Race north to Frostport in the polar easterlies. Feel the wind change as you cross each belt!",target:"frostport",
+   qs:[{q:"Frostport is near 70°N. Which wind belt brings its cold winds, and from which direction?",c:["Polar easterlies, blowing from the east","Prevailing westerlies, blowing from the west","Trade winds, blowing from the northeast","The jet stream, blowing from the south"],a:0,e:"Between 60° and 90°, the <b>polar easterlies</b> blow cold air <b>from the east</b>."}]},
+  {name:"Balloon Drop",type:"choose",time:90,desc:"Drive to Trade Harbor, then predict where the weather balloon drifts.",where:"tradeharbor",
+   mq:"You release a weather balloon at Trade Harbor (about 20°N, in the trade winds). Which way will the surface winds carry it? <b>Drive to that marker!</b>",
+   markers:[["WEST",68,52,true],["EAST",88,52,false],["NORTH",78,45,false],["SOUTH",78,61,false]],
+   right:"The <b>northeast trade winds</b> blow FROM the northeast TOWARD the southwest/west, so the balloon drifts <b>west</b>.",wrong:"Trade winds blow from the northeast. Which way does that push things?"},
+  {name:"Drone Chase",type:"chase",time:70,desc:"A Squall Drone stole the wind data and is riding the westerlies east. Catch it!",start:[40,26],speed:175,flee:true,
+   qs:[{q:"In the Northern Hemisphere, why do the trade winds blow from the northeast instead of straight from the north?",c:["The Coriolis effect, caused by Earth’s rotation, curves moving air to the right","Mountains bend the wind","The Moon pulls the wind west","Ocean currents push the air east"],a:0,e:"Earth’s rotation makes moving air <b>curve to the right</b> in the Northern Hemisphere — the <b>Coriolis effect</b>."},
+    {q:"Which TWO statements about the prevailing westerlies are true?",c:["They blow from west to east","They are found between about 30° and 60° latitude","They are found mainly at the equator","They blow from the poles toward the equator","They are always calm"],a:[0,1],multi:true,e:"The <b>westerlies</b> blow from the <b>west</b> between about <b>30° and 60°</b> — right where most of the U.S. is."}]}
+ ]},
+{name:"Level 3",title:"Jet Stream Racer",topic:"The jet stream steers the weather",color:"#b388ff",
+ brief:[
+  {h:"Jet Streams",b:"<b>Jet streams</b> are narrow bands of <b>very fast wind</b> (often 100–250 mph) high in the atmosphere, about <b>9–12 km up</b>.<br>• They flow from <b>west to east</b>.<br>• They form where <b>cold polar air meets warmer air</b> — a big temperature difference.<div class='tip'>🛣️ The purple <b>Jet Stream Express</b> highway on your map is fast — but only if you drive it <b>east</b>!</div>"},
+  {h:"Steering the Weather",b:"• The jet stream and westerlies <b>steer storms, fronts, and air masses</b> across the U.S. from <b>west to east</b>.<br>• When the jet stream <b>dips south</b>, cold polar air follows it → cold snaps.<br>• When it <b>bulges north</b>, warm air moves in.<br>• Planes flying <b>east</b> ride the jet stream as a tailwind and arrive sooner."}
+ ],
+ missions:[
+  {name:"Jet Stream Run",type:"ring",time:75,desc:"Race through all 8 checkpoints on the Jet Stream Express from west to east!",rings:[10,22,34,46,58,70,82,94],
+   qs:[{q:"Which statement best describes the jet stream?",c:["A narrow band of fast wind high in the atmosphere that flows west to east","A warm ocean current along the coast","A slow breeze near the ground","A wind that only blows at the equator"],a:0,e:"Jet streams are <b>fast, narrow, high-altitude</b> winds flowing <b>west to east</b>."}]},
+  {name:"Upper-Air Data",type:"collect",time:130,desc:"Collect 5 upper-air sensor pods across the westerlies before time runs out!",pods:[[18,21],[46,33],[62,20],[74,34],[90,22]],
+   qs:[{q:"Jet streams form where —",c:["air masses with very different temperatures meet","the air is calm and the same temperature","ocean water is the warmest","mountains are the tallest"],a:0,e:"A big <b>temperature difference</b> between polar air and warmer air creates the fast jet stream winds."},
+    {q:"A pilot flies from Los Angeles to New York and back on the same plane. Which flight is usually shorter, and why?",c:["Los Angeles to New York, because the jet stream gives a tailwind going east","New York to Los Angeles, because the jet stream blows west","Both are the same, because wind does not affect planes","Los Angeles to New York, because Earth spins under the plane"],a:0,e:"The jet stream blows <b>west to east</b>, pushing eastbound planes faster."},
+    {q:"In January, the jet stream dips far south over Texas. What weather is most likely?",c:["Colder temperatures as polar air moves south","A heat wave","A hurricane","No change in weather"],a:0,e:"When the jet stream <b>dips south</b>, cold polar air follows it."},
+    {q:"How does the jet stream affect local weather in the United States?",c:["It steers storms and fronts from west to east","It stops all storms from moving","It moves storms from east to west","It only affects weather over the ocean"],a:0,e:"The jet stream acts like a <b>steering current</b>, guiding storms and fronts <b>west to east</b>."},
+    {q:"Scientists measured wind speeds above a city.<table><tr><th>Altitude</th><th>1 km</th><th>5 km</th><th>10 km</th><th>15 km</th></tr><tr><td>Wind (km/h)</td><td>30</td><td>90</td><td>280</td><td>120</td></tr></table>At which altitude is the jet stream most likely?",c:["10 km","1 km","5 km","15 km"],a:0,e:"The jet stream is the band of <b>fastest</b> wind — 280 km/h at about <b>10 km</b>."}]},
+  {name:"Storm Path",type:"choose",time:80,desc:"A storm is over Pinecrest. Predict where it goes next and set up the warning siren there!",
+   mq:"A storm system is over <b>Pinecrest</b>, in the prevailing westerlies under the jet stream. Which town will it most likely reach next? <b>Drive to that marker!</b>",
+   markers:[["Westerly City",34,27,true],["Frostport",56,7,false],["Mesa Seca",56,40,false],["Palm Key",34,52,false]],
+   right:"The westerlies and jet stream push storms <b>west to east</b>, so it reaches <b>Westerly City</b>, just east of Pinecrest, next.",wrong:"Which direction do the westerlies and jet stream steer storms?"}
+ ]},
+{name:"Level 4",title:"Map Reader",topic:"Weather maps: highs, lows, isobars & fronts",color:"#ffd23f",
+ brief:[
+  {h:"Reading a Weather Map",b:"<table><tr><th>Symbol</th><th>Means</th></tr><tr><td><b style='color:#1f4f8a'>H</b></td><td>High pressure: sinking air, clear & calm</td></tr><tr><td><b style='color:#c0392b'>L</b></td><td>Low pressure: rising air, clouds & storms</td></tr><tr><td>Isobars</td><td>Lines of equal pressure. <b>Close together = strong wind</b></td></tr><tr><td>▲▲ blue</td><td>Cold front: storms along it, cooler behind it</td></tr><tr><td>◗◗ red</td><td>Warm front: steady rain, warmer behind it</td></tr></table>Front symbols point in the <b>direction the front is moving</b>."},
+  {h:"Wind Around Highs and Lows",b:"In the Northern Hemisphere:<br>• Around a <b>HIGH</b>, wind flows <b>clockwise and outward</b>.<br>• Around a <b>LOW</b>, wind flows <b>counterclockwise and inward</b>.<div class='tip'>⭐ In the U.S., look <b>west</b> to see tomorrow’s weather — the westerlies bring it to you.</div>"}
+ ],
+ missions:[
+  {name:"Clear Skies",type:"choose",time:75,map:true,desc:"Study the weather map. Drive to the town with clear, calm skies to launch the drone camera.",
+   mq:"Use the weather map. Which town most likely has <b>clear, calm skies</b> right now? <b>Drive there!</b>",
+   markers:[["Pinecrest",12,27,true],["Midland",56,27,false],["Riverton",78,27,false],["Harborview",98,27,false]],
+   right:"Pinecrest is under the <b>H</b>. High pressure means <b>sinking air</b>, which keeps clouds from forming.",wrong:"Find the H on the map. What weather does high pressure bring?",
+   qs:[{q:"Why is the weather under a high-pressure system usually clear?",c:["Sinking air warms, so water vapor does not condense into clouds","Rising air cools and forms clouds","High pressure pushes clouds into space","High pressure only forms over oceans"],a:0,e:"Sinking air <b>warms</b> and moves away from its dew point, so clouds don’t form."}]},
+  {name:"Storm Warning",type:"choose",time:65,map:true,desc:"A cold front is on the move. Warn the town that will get thunderstorms next!",
+   mq:"Use the weather map. Which town will most likely get <b>thunderstorms in the next few hours</b>? <b>Drive there!</b>",
+   markers:[["Pinecrest",12,27,false],["Westerly City",34,27,false],["Midland",56,27,true],["Harborview",98,27,false]],
+   right:"The cold front’s triangles point <b>east</b>, and Midland is right <b>ahead</b> of it. Storms form along a cold front as warm air is forced up.",wrong:"The front symbols point the way it’s moving. Which town is just ahead of the cold front?",
+   qs:[{q:"On a weather map, a cold front’s blue triangles point toward the east. What does this tell you?",c:["The front is moving toward the east","The front is moving toward the west","The front is not moving","The front is moving straight up"],a:0,e:"Front symbols point in the <b>direction the front is moving</b>."}]},
+  {name:"Wind Tunnel",type:"choose",time:55,map:true,desc:"Find where the winds are strongest so the crew can test the wind sensors!",
+   mq:"Use the weather map. Near which town are the <b>winds strongest</b>? <b>Drive there!</b>",
+   markers:[["Pinecrest",12,27,false],["Westerly City",34,27,false],["Riverton",78,27,true],["Harborview",98,27,false]],
+   right:"The isobars are <b>closest together</b> around the L near Riverton, meaning pressure changes fast over a short distance — strong winds.",wrong:"Look at the gray isobar lines. Where are they packed closest together?",
+   qs:[{q:"What do closely spaced isobars on a weather map show?",c:["A big change in pressure over a short distance, causing strong winds","Calm, clear weather","The location of a warm front","An area with no air pressure"],a:0,e:"Tightly packed isobars mean a <b>steep pressure change</b> → <b>strong winds</b>."}]}
+ ]},
+{name:"Level 5",title:"Storm Commander",topic:"Putting it all together: forecasting & hurricanes",color:"#ff3b5c",
+ brief:[
+  {h:"Hurricane Paths",b:"Hurricanes form over <b>warm tropical ocean water</b>.<br>1️⃣ The <b>trade winds</b> push them <b>west</b>.<br>2️⃣ They curve <b>north</b>.<br>3️⃣ When they reach the <b>westerlies</b>, they turn <b>northeast</b>.<br>That’s why many Atlantic hurricanes curve up the U.S. East Coast."},
+  {h:"Storm Commander Rules",b:"<div class='tip'>⚠️ This is the hardest level: tight timers, faster drones, heavier traffic, and <b>storm cells</b> that slow your truck. They drift <b>east with the westerlies</b> — plan around them!</div>"}
+ ],
+ missions:[
+  {name:"Siren Relay",type:"order",time:110,desc:"A powerful storm is coming from the west. Warn the towns in the ORDER the storm will reach them!",
+   markers:[["Harborview",98,27,3],["Westerly City",34,27,0],["Riverton",78,27,2],["Midland",56,27,1]],
+   right:"West → east: the westerlies carry the storm across the map in that order.",
+   qs:[{q:"Why do most storms in the United States move from west to east?",c:["The prevailing westerlies and the jet stream steer them","The trade winds push them east","Ocean currents pull them east","Earth’s magnetic field moves them"],a:0,e:"The U.S. sits in the <b>westerlies</b>, under the <b>jet stream</b> — both move weather <b>west to east</b>."}]},
+  {name:"Hurricane Tracker",type:"chase",time:75,desc:"A hurricane drone is following a real hurricane path. Catch it before it reaches the coast!",path:[[96,60],[70,58],[45,55],[36,46],[40,36],[58,30],[80,24],[100,18]],speed:150,
+   qs:[{q:"Hurricanes that form off the coast of Africa usually move west across the Atlantic at first. Which wind belt pushes them?",c:["The trade winds","The prevailing westerlies","The polar easterlies","The jet stream"],a:0,e:"In the tropics, the <b>trade winds</b> blow from the east and push hurricanes <b>west</b>."},
+    {q:"As a hurricane moves north into the middle latitudes, it often curves toward the northeast. Why?",c:["It enters the prevailing westerlies, which push it east","It enters the trade winds, which push it west","The Coriolis effect stops working","Cold water pulls it east"],a:0,e:"Once it reaches about 30°N, the <b>westerlies</b> take over and carry it <b>northeast</b>."}]},
+  {name:"Final Forecast",type:"collect",time:190,storms:true,desc:"Collect the last 6 forecast pods across the whole map while storm cells drift east. Restore the forecast network!",pods:[[12,9],[90,9],[20,46],[88,46],[56,64],[56,21]],
+   qs:[{q:"In the Northern Hemisphere, surface winds flow around a high-pressure system —",c:["clockwise and outward","counterclockwise and inward","straight toward the center","only from the south"],a:0,e:"Air flows <b>out</b> of a high, and the Coriolis effect curves it <b>clockwise</b>."},
+    {q:"In the Northern Hemisphere, surface winds flow around a low-pressure system —",c:["counterclockwise and inward","clockwise and outward","straight away from the center","only from the north"],a:0,e:"Air flows <b>into</b> a low and curves <b>counterclockwise</b> in the Northern Hemisphere."},
+    {q:"A forecaster in Dallas sees a large area of rain over New Mexico, west of Dallas. What is the best forecast?",c:["The rain will likely reach Dallas in a day or two as the westerlies move it east","The rain will move west, away from Dallas","The rain cannot reach Dallas","The rain will stay over New Mexico forever"],a:0,e:"The <b>westerlies</b> carry weather systems <b>east</b>, so weather to your west is coming your way."},
+    {q:"Which TWO areas usually have rising air, clouds, and lots of rain?",c:["Near the equator (doldrums)","Near 60° latitude","Near 30° latitude","At the North Pole","The center of a high-pressure system"],a:[0,1],multi:true,e:"Rising air at the <b>equator</b> and near <b>60°</b> cools and forms clouds and rain."},
+    {q:"If Earth did NOT rotate, how would global winds be different?",c:["They would flow straight between high and low pressure without curving","They would stop completely","They would all blow from west to east","They would be much stronger"],a:0,e:"Without rotation, there would be no <b>Coriolis effect</b>, so winds would not curve."},
+    {q:"Which sequence best shows how global winds control a typical Atlantic hurricane’s path?",c:["Forms over warm tropical water → trade winds push it west → it curves north → westerlies push it northeast","Forms over cold polar water → westerlies push it west → it curves south","Forms over land → jet stream pushes it south → it stops","Forms at 60°N → polar easterlies push it east"],a:0,e:"Warm water → <b>trades push west</b> → curves north → <b>westerlies push northeast</b>."}]}
+ ]}
+];
+
+/* ============ BASICS ============ */
+const $=s=>document.querySelector(s);
+const cv=$("#cv"),ctx=cv.getContext("2d"),VW=1280,VH=720;
+const mini=$("#mini"),mctx=mini.getContext("2d");
+const T=40,MW=110,MH=72;
+const SAVE="jetStreamCity810b_v1";
+const COLORS=["#ff3b5c","#00b4d8","#ffd23f","#2fe08a","#7c3aed","#ff8a00","#f5f5f5"];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function hash(x,y){let h=(x*374761393+y*668265263)^0x5bd1e995;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295}
+function shade(hex,amt){let c=hex.replace("#","");const n=parseInt(c,16);const cl=v=>Math.max(0,Math.min(255,v));return "#"+((1<<24)+(cl((n>>16)+amt)<<16)+(cl(((n>>8)&255)+amt)<<8)+cl((n&255)+amt)).toString(16).slice(1)}
+let S=fresh();
+function fresh(){return {name:"",color:COLORS[0],level:0,mission:0,correct:0,att:0,points:0,missed:[],done:false,start:Date.now(),elapsedBefore:0,completed:0,car:null}}
+function elapsed(){return Math.round((Date.now()-S.start)/1000)+S.elapsedBefore}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(Object.assign({},S,{elapsedBefore:elapsed(),car:{x:car.x,y:car.y,a:car.a}})))}catch(e){}}
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE)||"null")}catch(e){return null}}
+
+/* ============ SOUND ============ */
+let AC=null,soundOn=true,eng=null;
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();return AC}
+function tone(f,d,type,v,when){if(!soundOn)return;try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type||"square";o.frequency.value=f;const t=a.currentTime+(when||0);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function noise(d,f,v){if(!soundOn)return;try{const a=ac(),n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource();s.buffer=b;const bp=a.createBiquadFilter();bp.type="bandpass";bp.frequency.value=f;const g=a.createGain();g.gain.value=v||.2;s.connect(bp);bp.connect(g);g.connect(a.destination);s.start()}catch(e){}}
+const SFX={tap:()=>tone(700,.05,"square",.04),good:()=>{tone(523,.08);tone(784,.14,"square",.05,.07)},bad:()=>tone(170,.25,"sawtooth",.06),
+ bump:()=>{noise(.18,300,.35);tone(80,.12,"sine",.2)},pick:()=>{tone(880,.07);tone(1320,.12,"square",.05,.06)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.14,"square",.05,i*.1)),
+ fail:()=>[392,330,262].forEach((f,i)=>tone(f,.22,"triangle",.07,i*.18)),ring:()=>{tone(1200,.06,"sine",.08);tone(1600,.1,"sine",.06,.05)},horn:()=>{tone(440,.18,"square",.05);tone(554,.18,"square",.04)},
+ skid:()=>noise(.15,2500,.06),boost:()=>{tone(300,.25,"sawtooth",.04);tone(600,.25,"sawtooth",.03,.05)}};
+function sfx(n){SFX[n]&&SFX[n]()}
+function engineSound(on,v){if(!soundOn&&eng){try{eng.g.gain.value=0}catch(e){}return}try{if(!eng){const a=ac();const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type="sawtooth";f.type="lowpass";f.frequency.value=400;g.gain.value=0;o.connect(f);f.connect(g);g.connect(a.destination);o.start();eng={o,g}}eng.g.gain.value=on&&soundOn?.025:0;eng.o.frequency.value=45+Math.abs(v)*.28}catch(e){}}
+
+/* ============ WORLD ============ */
+// tiles: 0 ground,1 road,2 building,3 water,4 tree,5 jet,6 sidewalk,7 plaza
+const grid=new Uint8Array(MW*MH);
+const g=(x,y)=>(x<0||y<0||x>=MW||y>=MH)?3:grid[y*MW+x];
+const sg=(x,y,v)=>{if(x>=0&&y>=0&&x<MW&&y<MH)grid[y*MW+x]=v};
+const HROADS=[7,27,40,52,67],VROADS=[12,34,56,78,98];
+const TOWNS=[["westerly",12,9],["pinecrest",7,5],["midland",8,6],["riverton",8,6],["harborview",6,6],["frostport",8,5],["mesa",7,3],["palmkey",7,6],["tradeharbor",8,6],["equator",8,4]];
+function jetY(x){return Math.round(21+4*Math.sin(x/8))}
+function band(row){for(const b of BANDS)if(row>=b.y0&&row<=b.y1)return b;return BANDS[BANDS.length-1]}
+function buildWorld(){
+ grid.fill(0);
+ for(let y=0;y<MH;y++)for(let x=104;x<MW;x++)sg(x,y,3);
+ for(let y=0;y<MH;y++)if(hash(1,y)<.5)sg(103,y,3);
+ for(let y=44;y<=48;y++)for(let x=18;x<=26;x++)if(Math.hypot((x-22)/4.5,(y-46)/2.6)<1)sg(x,y,3);
+ for(let y=10;y<=13;y++)for(let x=76;x<=86;x++)if(Math.hypot((x-81)/5,(y-11.5)/2)<1)sg(x,y,3);
+ // towns
+ for(const [k,rx,ry] of TOWNS){const p=PLACES[k];
+  for(let y=p.y-ry;y<=p.y+ry;y++)for(let x=p.x-rx;x<=p.x+rx;x++){if(g(x,y)===3)continue;
+   const lx=x-p.x,ly=y-p.y;const road=(lx%5===0)||(ly%4===0);
+   if(road)sg(x,y,1);else{const nb=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const tx=x+a-p.x,ty=y+b-p.y;return tx%5===0||ty%4===0});sg(x,y,nb?6:(hash(x,y)<.08?7:2))}}}
+ // main roads (2 wide)
+ for(const r of HROADS)for(let x=2;x<=102;x++){sg(x,r,1);sg(x,r+1,1)}
+ for(const c of VROADS)for(let y=3;y<=69;y++){sg(c,y,1);sg(c+1,y,1)}
+ // jet stream express
+ for(let x=2;x<=102;x++){const y=jetY(x);for(let d=-1;d<=1;d++)sg(x,y+d,5);const y2=jetY(x+1);if(y2!==y){for(let d=-1;d<=1;d++)sg(x,y2+d,5)}}
+ // trees / cactus / palms
+ for(let y=1;y<MH-1;y++)for(let x=1;x<103;x++){if(g(x,y)!==0)continue;let near=false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const t=g(x+a,y+b);if(t===1||t===5||t===6)near=true}
+  if(!near&&hash(x*7,y*3)<.07)sg(x,y,4)}
+ // HQ plaza
+ sg(PLACES.hq.x,PLACES.hq.y,7);
+}
+function solid(t){return t===2||t===3||t===4}
+function surfMult(tx,ty){const t=g(tx,ty);if(t===1)return 1;if(t===5)return 1;if(t===6||t===7)return .85;const b=band(ty);if(b.name.startsWith("Polar"))return .55;if(b.name.startsWith("Horse"))return .55;return .62}
+
+/* ============ ENTITIES ============ */
+const car={x:12*T+20,y:28*T+20,a:0,v:0,drift:0};
+let npcs=[],skids=[],particles=[],rains=[];
+const input={u:0,d:0,l:0,r:0,b:0};
+let paused=true,mode="title",M=null,last=0,shake=0,curBand=null,mapOpen=false,toastT=0;
+function spawnNPCs(n){npcs=[];for(let i=0;i<n;i++){const h=Math.random()<.5;
+ if(h){const r=HROADS[Math.floor(Math.random()*HROADS.length)];const dir=Math.random()<.5?1:-1;npcs.push({x:(4+Math.random()*96)*T,y:(dir>0?r+1:r)*T+20,dx:dir,dy:0,sp:110+Math.random()*50,c:COLORS[i%COLORS.length],wait:0})}
+ else{const c=VROADS[Math.floor(Math.random()*VROADS.length)];const dir=Math.random()<.5?1:-1;npcs.push({x:(dir>0?c:c+1)*T+20,y:(5+Math.random()*62)*T,dx:0,dy:dir,sp:110+Math.random()*50,c:COLORS[(i+3)%COLORS.length],wait:0})}}}
+
+/* ============ INPUT ============ */
+const KEY={arrowup:"u",w:"u",arrowdown:"d",s:"d",arrowleft:"l",a:"l",arrowright:"r",d:"r"," ":"b",keyw:"u",keys:"d",keya:"l",keyd:"r",space:"b",up:"u",down:"d",left:"l",right:"r"};
+function keyOf(e){const k=(e.key||"").toLowerCase();if(KEY[k])return KEY[k];const c=(e.code||"").toLowerCase();return KEY[c]||null}
+let keyHandler=null;
+window.addEventListener("keydown",e=>{const k=(e.key||"").toLowerCase();if(e.target&&e.target.tagName==="INPUT")return;
+ if(keyHandler){keyHandler(k,e);return}
+ if(mode==="drive"){const m=keyOf(e);if(m){input[m]=1;e.preventDefault()}if(k==="m")toggleMap();if(k==="p"||k==="escape")pauseMenu()}});
+window.addEventListener("keyup",e=>{const m=keyOf(e);if(m)input[m]=0});
+window.addEventListener("blur",()=>{for(const k in input)input[k]=0});
+document.querySelectorAll("#pad button").forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();if(k==="m"){if(mode==="drive")toggleMap();return}input[k]=1},off=e=>{e.preventDefault();if(k!=="m")input[k]=0};b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off)});
+$("#pad").style.display="flex";
+$("#bsound").onclick=()=>{soundOn=!soundOn;$("#bsound").textContent=soundOn?"🔊 Sound":"🔇 Sound";if(!soundOn)engineSound(false,0)};
+$("#bfull").onclick=()=>{try{const el=$("#game");if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen()}catch(e){toast("Full screen isn’t available here.")}};
+
+/* ============ HUD ============ */
+function toast(m,ms){const t=$("#htoast");t.innerHTML=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),ms||2600)}
+function hud(){
+ const L=LEVELS[S.level];$("#hlv").textContent=`${L.name.toUpperCase()} · ${L.title.toUpperCase()} · MISSION ${S.mission+1}/3`;$("#hlv").style.color=L.color;
+ $("#hmn").textContent=M?M.def.name:"Free Drive";$("#hob").innerHTML=M?M.obj:"";
+ $("#hpts").textContent=S.points;$("#hacc").textContent=S.att?`Accuracy ${Math.round(S.correct/S.att*100)}%`:"";
+ const tb=$("#htime");if(M&&M.time!=null){tb.style.display="block";const t=Math.max(0,Math.ceil(M.time));tb.textContent=`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;tb.classList.toggle("low",t<=10)}else tb.style.display="none";
+}
+
+/* ============ MODALS ============ */
+function modal(html,after){$("#mbox").innerHTML=html;$("#modal").classList.add("on");paused=true;for(const k in input)input[k]=0;engineSound(false,0);if(after)after()}
+function closeModal(){$("#modal").classList.remove("on");keyHandler=null;paused=false;mode="drive";last=performance.now();grabFocus()}
+function grabFocus(){try{window.focus();$("#game").focus({preventScroll:true})}catch(e){}}
+$("#game").addEventListener("pointerdown",()=>{grabFocus()});
+$("#focusov").addEventListener("click",()=>{grabFocus();$("#focusov").style.display="none"});
+function fill(b){return b.replace("__CELLS__",diagCells()).replace("__GLOBAL__",diagGlobal())}
+function chiefPages(title,pages,btnText,done){let i=0;
+ const r=()=>{const p=pages[i];$("#mbox").innerHTML=`<h2 style="color:var(--gold)">${title}</h2><div class="chief"><div class="face">${chiefSVG()}<div>CHIEF NOVA</div></div><div class="paper" style="flex:1"><h3 style="margin:0 0 6px;color:#5b21b6">${p.h}</h3>${fill(p.b)}</div></div>
+  <div class="dots">${pages.map((_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</div><div class="row sp-b"><button class="btn dark" id="pv" ${i?"":"disabled"}>◀ Back</button><button class="btn ${i===pages.length-1?"gold":""}" id="nx">${i===pages.length-1?btnText:"Next ▶"}</button></div>`;
+  $("#pv").onclick=()=>{if(i){i--;r()}};$("#nx").onclick=()=>{sfx("tap");if(i<pages.length-1){i++;r()}else done()};
+  keyHandler=k=>{if(k==="enter"||k==="arrowright")$("#nx").click();if(k==="arrowleft")$("#pv").click()}};
+ modal("",r);
+}
+function chiefSVG(){return `<svg viewBox="0 0 90 100" width="80" height="90"><rect x="18" y="52" width="54" height="46" rx="12" fill="#5b21b6"/><rect x="38" y="52" width="14" height="30" fill="#ffd23f"/><circle cx="45" cy="32" r="22" fill="#a86b4b"/><path d="M22 30 Q24 6 45 8 Q68 6 68 30 Q60 18 45 18 Q30 18 22 30Z" fill="#1a1a1a"/><circle cx="37" cy="34" r="3" fill="#111"/><circle cx="53" cy="34" r="3" fill="#111"/><path d="M37 44 Q45 50 53 44" stroke="#111" stroke-width="2.5" fill="none"/><path d="M64 22 l10 -8 l-2 10Z" fill="#00e0ff"/></svg>`}
+function askQs(qs,done){let i=0;const next=()=>{if(i>=qs.length){done();return}askQ(qs[i++],next)};next()}
+function askQ(q,done){
+ const order=shuffle(q.c.map((t,i)=>({t,i})));const multi=!!q.multi,need=multi?q.a.length:1;let picked=[],answered=false;
+ modal(`<h2 style="color:var(--cyan)">📡 Forecast Check</h2><div class="paper"><div style="font-size:12px;font-weight:900;color:#7c3aed;letter-spacing:1px;margin-bottom:4px">${multi?"SELECT TWO ANSWERS":"SELECT ONE ANSWER"} · STAAR LEVEL</div><div class="qtext">${q.q}</div>${q.d?`<div class="dg">${q.d}</div>`:""}
+  <div class="choices">${order.map((o,j)=>`<button class="ch" data-i="${o.i}" data-j="${j}"><span class="lt">${"ABCDE"[j]}</span><span>${o.t}</span></button>`).join("")}</div>
+  ${multi?`<div class="center" style="margin-top:10px"><button class="btn" id="sub" disabled>Submit (0/${need})</button></div>`:""}<div class="fb" id="fb"></div></div>`,()=>{
+  const pick=b=>{if(answered)return;const i=+b.dataset.i;if(!multi){picked=[i];fin();return}
+   if(picked.includes(i)){picked=picked.filter(x=>x!==i);b.classList.remove("picked")}else{if(picked.length>=need)return;picked.push(i);b.classList.add("picked")}sfx("tap");$("#sub").disabled=picked.length!==need;$("#sub").textContent=`Submit (${picked.length}/${need})`};
+  const fin=()=>{answered=true;S.att++;const ok=picked.slice().sort().join()===(multi?q.a.slice().sort().join():String(q.a));
+   document.querySelectorAll(".ch").forEach(b=>{b.disabled=true;const i=+b.dataset.i;const c=multi?q.a.includes(i):i===q.a;if(c)b.classList.add("correct");else if(picked.includes(i))b.classList.add("wrong")});
+   if($("#sub"))$("#sub").style.display="none";
+   if(ok){S.correct++;S.points+=100;sfx("good")}else{sfx("bad");S.missed.push(q.q.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,110));if(M&&M.time!=null)M.time=Math.max(5,M.time-8)}
+   const fb=$("#fb");fb.className="fb "+(ok?"good":"bad");fb.innerHTML=`<b class="h">${ok?"✅ Correct! +100 data points":"❌ Not quite"+(M&&M.time!=null?" (−8 seconds)":"")}</b>${ok?"":"<b>The correct answer is in green.</b> "}${q.e}<div class="center" style="margin-top:8px"><button class="btn" id="cont">Back to the road ▶</button></div>`;
+   $("#cont").onclick=()=>{hud();done()};keyHandler=k=>{if(k==="enter")$("#cont").click()};fb.scrollIntoView({block:"nearest"})};
+  document.querySelectorAll(".ch").forEach(b=>b.onclick=()=>pick(b));if(multi)$("#sub").onclick=()=>{if(picked.length===need)fin()};
+  keyHandler=k=>{if(answered)return;const ix="abcde".indexOf(k);if(ix>=0){const b=document.querySelector(`.ch[data-j="${ix}"]`);if(b)pick(b)}if(k==="enter"&&multi&&picked.length===need)fin()};
+ });
+}
+
+/* ============ MISSIONS ============ */
+const tp=(x,y)=>({x:x*T+T,y:y*T+T});
+function snap(x,y){for(let r=0;r<8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const t=g(x+dx,y+dy);if(t===1||t===5||t===6||t===7)return {x:(x+dx)*T+20,y:(y+dy)*T+20}}return {x:x*T+20,y:y*T+20}}   // marker at road center of a 2-wide road crossing
+function startLevel(){
+ const L=LEVELS[S.level];mode="brief";
+ chiefPages(`${L.name}: ${L.title}`,L.brief,"Start missions ▶",()=>startMission());
+}
+function startMission(){
+ const L=LEVELS[S.level],d=L.missions[S.mission];
+ M={def:d,time:d.time!=null?d.time:null,startCar:{x:car.x,y:car.y,a:car.a},targets:[],qIdx:0,phase:"go",obj:d.desc};
+ // traffic density by level
+ spawnNPCs(14+S.level*6);
+ rains=[];if(d.storms){for(let i=0;i<5;i++)rains.push({x:(10+i*20)*T,y:(10+Math.random()*50)*T,r:190+Math.random()*60})}
+ if(d.type==="goto"){const p=PLACES[d.target];M.targets=[{...tp(p.x,p.y),label:p.name,kind:"dest"}];M.obj=d.desc}
+ if(d.type==="collect"){M.targets=d.pods.map(([x,y])=>({...snap(x,y),label:"DATA",kind:"pod"}));M.obj=`${d.desc}<br><b>${0}/${d.pods.length}</b> collected`}
+ if(d.type==="ring"){M.ri=0;M.targets=d.rings.map(x=>({x:x*T+20,y:jetY(x)*T+20,label:"",kind:"ring"}));M.obj=d.desc}
+ if(d.type==="choose"){if(d.where){const p=PLACES[d.where];M.phase="where";M.targets=[{...tp(p.x,p.y),label:p.name,kind:"dest"}]}else{M.phase="pick";M.targets=d.markers.map(m=>({...tp(m[1],m[2]),label:m[0],kind:"choice",ok:m[3]}))}}
+ if(d.type==="order"){M.next=0;M.targets=d.markers.map(m=>({...tp(m[1],m[2]),label:m[0],kind:"order",ord:m[3]}))}
+ if(d.type==="chase"){const st=d.path?d.path[0]:d.start;M.drone={x:st[0]*T+20,y:st[1]*T+20,pi:1,sp:d.speed};M.targets=[];M.obj=d.desc}
+ armTargets();mode="brief";
+ const intro=`<h2 style="color:${L.color}">${L.name} · Mission ${S.mission+1}: ${d.name}</h2><div class="paper"><p style="margin:0 0 8px;font-size:17px">${d.desc}</p>
+  ${d.time!=null?`<div class="tip">⏱️ Time limit: <b>${d.time} seconds</b>. Wrong answers cost 8 seconds.</div>`:""}${d.hint?`<div class="tip">💡 ${d.hint}</div>`:""}
+  ${d.type==="choose"&&!d.where?`<div style="margin-top:8px" class="qtext">${d.mq}</div>${d.map?`<div class="dg">${diagWeatherMap()}</div>`:""}`:""}
+  ${d.type==="order"?`<div class="tip">🚨 Visit the 4 town sirens in the order the storm will reach them. Wrong order = −10 seconds.</div>`:""}
+  ${d.type==="chase"?`<div class="tip">🚁 Get close to the drone to catch it. It flies over buildings — you have to drive around!</div>`:""}
+  ${d.storms?`<div class="tip">⛈️ Storm cells slow your truck. They drift <b>east</b> with the westerlies.</div>`:""}</div>
+  <div class="center" style="margin-top:12px"><button class="btn gold" id="go">▶ Start Mission</button></div>`;
+ modal(intro,()=>{$("#go").onclick=()=>{sfx("horn");closeModal();if(d.type==="choose"&&!d.where)M.obj=d.mq.replace(/<b>Drive.*?<\/b>/,"")+(d.map?" (Press M or P to see the map again.)":" (Press P to see this again.)");hud();toast(d.name.toUpperCase()+" — GO!")};keyHandler=k=>{if(k==="enter")$("#go").click()}});
+}
+function reach(t){const d=Math.hypot(car.x-t.x,car.y-t.y);if(t.armed===false){if(d>160)t.armed=true;return false}return d<(t.kind==="ring"?70:56)}
+function armTargets(){if(M)for(const t of M.targets)t.armed=Math.hypot(car.x-t.x,car.y-t.y)>160}
+function missionStep(dt){
+ if(!M)return;const d=M.def;
+ if(M.time!=null&&M.phase!=="done"){M.time-=dt;if(M.time<=0){M.time=0;failMission();return}}
+ if(d.type==="goto"){if(reach(M.targets[0])){M.phase="done";sfx("pick");askQs(d.qs||[],completeMission)}}
+ if(d.type==="collect"){for(const t of M.targets){if(!t.got&&reach(t)){t.got=true;sfx("pick");const n=M.targets.filter(x=>x.got).length;M.obj=`${d.desc}<br><b>${n}/${d.pods.length}</b> collected`;const q=d.qs[(n-1)%d.qs.length];
+   askQ(q,()=>{closeModal();hud();if(n===d.pods.length){M.phase="done";completeMission()}});return}}}
+ if(d.type==="ring"){const t=M.targets[M.ri];if(t&&reach(t)){t.got=true;M.ri++;sfx("ring");M.obj=`${d.desc}<br><b>${M.ri}/${d.rings.length}</b> checkpoints`;if(M.ri>=d.rings.length){M.phase="done";askQs(d.qs||[],completeMission)}}}
+ if(d.type==="choose"){
+  if(M.phase==="where"&&reach(M.targets[0])){sfx("pick");M.phase="pick";M.targets=d.markers.map(m=>({...tp(m[1],m[2]),label:m[0],kind:"choice",ok:m[3]}));armTargets();M.obj=d.mq.replace(/<b>Drive.*?<\/b>/,"");
+   modal(`<h2 style="color:var(--gold)">📡 Prediction Time</h2><div class="paper"><div class="qtext">${d.mq}</div></div><div class="center" style="margin-top:12px"><button class="btn gold" id="go">Got it ▶</button></div>`,()=>{$("#go").onclick=closeModal;keyHandler=k=>{if(k==="enter")closeModal()}});return}
+  if(M.phase==="pick"){for(const t of M.targets){if(!t.off&&reach(t)){
+   if(t.ok){M.phase="done";if(!M.missedOnce){S.correct++;S.att++;S.points+=150}sfx("good");
+    modal(`<h2 style="color:var(--green)">✅ Correct prediction!</h2><div class="paper">${d.right}</div><div class="center" style="margin-top:12px"><button class="btn" id="go">Continue ▶</button></div>`,()=>{$("#go").onclick=()=>{askQs(d.qs||[],completeMission)};keyHandler=k=>{if(k==="enter")$("#go").click()}})}
+   else{t.off=true;if(!M.missedOnce){M.missedOnce=true;S.att++;S.missed.push("Prediction: "+d.mq.replace(/<[^>]+>/g,"").slice(0,90))}sfx("bad");if(M.time!=null)M.time=Math.max(5,M.time-12);shake=8;
+    modal(`<h2 style="color:var(--red)">❌ Not here!</h2><div class="paper">💡 ${d.wrong}${M.time!=null?"<br><b>−12 seconds.</b>":""}</div><div class="center" style="margin-top:12px"><button class="btn" id="go">Try again ▶</button></div>`,()=>{$("#go").onclick=closeModal;keyHandler=k=>{if(k==="enter")closeModal()}})}
+   return}}}
+ }
+ if(d.type==="order"){for(const t of M.targets){if(!t.got&&reach(t)){
+   if(t.ord===M.next){t.got=true;M.next++;sfx("ring");toast(`🚨 ${t.label} warned! (${M.next}/4)`);M.obj=`${d.desc}<br><b>${M.next}/4</b> towns warned`;
+    if(M.next>=4){M.phase="done";if(!M.missedOnce){S.correct++;S.att++;S.points+=150}modal(`<h2 style="color:var(--green)">✅ All towns warned in time!</h2><div class="paper">${d.right}</div><div class="center" style="margin-top:12px"><button class="btn" id="go">Continue ▶</button></div>`,()=>{$("#go").onclick=()=>askQs(d.qs||[],completeMission)})}}
+   else if(!t.warnT||performance.now()-t.warnT>3000){t.warnT=performance.now();sfx("bad");shake=8;if(M.time!=null)M.time=Math.max(5,M.time-10);if(!M.missedOnce){M.missedOnce=true;S.att++;S.missed.push("Siren Relay: order of towns a westerly storm reaches")}
+    toast(`⛔ Wrong order! The storm won’t reach ${t.label} yet. Think: which way do the westerlies move it? (−10 s)`,3500)}}}}
+ if(d.type==="chase"){const dr=M.drone;
+  if(d.path){const tgt=d.path[dr.pi];if(tgt){const tx=tgt[0]*T+20,ty=tgt[1]*T+20,dx=tx-dr.x,dy=ty-dr.y,l=Math.hypot(dx,dy);if(l<20)dr.pi++;else{dr.x+=dx/l*dr.sp*dt;dr.y+=dy/l*dr.sp*dt}}else{M.time=0;failMission("The hurricane drone escaped off the map!");return}}
+  else{const dx=dr.x-car.x,dy=dr.y-car.y,l=Math.hypot(dx,dy)||1;const flee=l<500?1:.3;const w=band(Math.floor(dr.y/T)).wind;
+   dr.vx=(dr.vx||0)*.95+(dx/l*dr.sp*flee+w[0]*1.5+Math.sin(performance.now()/700)*60)*.05;dr.vy=(dr.vy||0)*.95+(dy/l*dr.sp*flee*.8+w[1]+Math.cos(performance.now()/900)*50)*.05;
+   dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;dr.x=Math.max(4*T,Math.min(100*T,dr.x));dr.y=Math.max(18*T,Math.min(37*T,dr.y))}
+  if(Math.hypot(car.x-dr.x,car.y-dr.y)<70){M.phase="done";sfx("win");shake=6;toast("🚁 Drone caught!");askQs(d.qs||[],completeMission)}}
+}
+function completeMission(){
+ const L=LEVELS[S.level],d=L.missions[S.mission];const bonus=200+(M.time!=null?Math.round(M.time)*5:0);S.points+=bonus;S.completed++;sfx("win");
+ const lastM=S.mission>=L.missions.length-1,lastL=S.level>=LEVELS.length-1;
+ M=null;hud();
+ modal(`<h2 style="color:var(--green)">🏁 Mission Complete!</h2><div class="paper"><p style="font-size:18px;margin:0"><b>${d.name}</b> complete. +${bonus} data points${bonus>200?" (time bonus included)":""}.</p>
+  ${lastM?`<div class="tip">🎉 <b>${L.name}: ${L.title}</b> cleared! ${lastL?"You restored the whole forecast network!":"Next level’s missions are harder."}</div>`:""}</div>
+  <div class="center" style="margin-top:12px"><button class="btn gold" id="go">${lastM&&lastL?"🏆 See your report":"Next ▶"}</button></div>`,()=>{
+  $("#go").onclick=()=>{if(lastM){if(lastL){S.done=true;save();certificate();return}S.level++;S.mission=0;save();startLevel()}else{S.mission++;save();startMission()}};keyHandler=k=>{if(k==="enter")$("#go").click()}});
+}
+function failMission(msg){
+ sfx("fail");const d=M.def;
+ modal(`<h2 style="color:var(--red)">⏱️ Mission Failed</h2><div class="paper"><p style="font-size:17px;margin:0">${msg||"Time ran out!"} Your answers still count. Try <b>${d.name}</b> again — you’ll restart where the mission began.</p></div><div class="center" style="margin-top:12px"><button class="btn red" id="go">🔁 Retry mission</button></div>`,()=>{
+  $("#go").onclick=()=>{car.x=M.startCar.x;car.y=M.startCar.y;car.a=M.startCar.a;car.v=0;startMission()};keyHandler=k=>{if(k==="enter")$("#go").click()}});
+}
+function pauseMenu(){
+ modal(`<h2>⏸ Paused</h2><div class="paper"><b>Mission:</b> ${M?M.def.name:"—"}<br>${M?M.obj:""}${M&&M.def.map?`<div class="dg">${diagWeatherMap()}</div>`:""}</div>
+ <div class="lvls">${LEVELS.map((L,i)=>`<div class="lvl ${i<S.level?"done":i===S.level?"cur":""}"><span><b>${L.name}: ${L.title}</b> — ${L.topic}</span><span>${i<S.level?"✅":i===S.level?`Mission ${S.mission+1}/3`:"🔒"}</span></div>`).join("")}</div>
+ <div class="row" style="justify-content:center"><button class="btn" id="go">▶ Resume</button><button class="btn dark" id="br">📖 Level briefing</button></div>`,()=>{
+  $("#go").onclick=closeModal;$("#br").onclick=()=>{const L=LEVELS[S.level];chiefPages(`${L.name}: ${L.title}`,L.brief,"Back to driving ▶",closeModal)};keyHandler=k=>{if(k==="enter"||k==="p"||k==="escape")closeModal()}});
+}
+function toggleMap(){
+ if(mapOpen){mapOpen=false;closeModal();return}
+ mapOpen=true;
+ modal(`<h2>🗺️ Jet Stream City</h2><canvas id="big" width="880" height="576" style="width:100%;border-radius:8px;border:2px solid #2c3462"></canvas>${M&&M.def.map?`<div class="dg" style="background:#fff;border-radius:8px;padding:6px">${diagWeatherMap()}</div>`:""}<div class="center" style="margin-top:10px"><button class="btn" id="go">Close map (M)</button></div>`,()=>{
+  drawMap($("#big").getContext("2d"),880,576,true);$("#go").onclick=()=>{mapOpen=false;closeModal()};keyHandler=k=>{if(k==="m"||k==="enter"||k==="escape"){mapOpen=false;closeModal()}}});
+}
+
+/* ============ UPDATE ============ */
+function update(dt){
+ // car physics
+ const tx=Math.floor(car.x/T),ty=Math.floor(car.y/T);const sm=surfMult(tx,ty);
+ let maxV=330*sm;let inRain=false;for(const r of rains)if(Math.hypot(car.x-r.x,car.y-r.y)<r.r){inRain=true;maxV*=.6}
+ const onJet=g(tx,ty)===5;const east=Math.cos(car.a);
+ if(onJet&&east>.5){maxV=480;if(!car.boost){car.boost=true;sfx("boost")}}else car.boost=false;
+ const acc=input.u?(car.v<0?700:420):input.d?(car.v>0?-700:-300):0;car.v+=acc*dt;
+ if(!input.u&&!input.d)car.v-=Math.sign(car.v)*Math.min(Math.abs(car.v),220*dt);
+ if(input.b){car.v-=Math.sign(car.v)*Math.min(Math.abs(car.v),300*dt)}
+ if(car.v>maxV)car.v=Math.max(maxV,car.v-500*dt);if(car.v<-160)car.v=-160;
+ // arcade steering: left/right ALWAYS turns the truck (slower when stopped); flips only when truly backing up
+ const turn=input.r-input.l;
+ if(turn){const grip=Math.max(.55,Math.min(1,Math.abs(car.v)/100));const back=car.v<-15||(input.d&&!input.u&&car.v<15);car.a+=turn*(input.b?3.8:3.1)*grip*(back?-1:1)*dt}
+ car.a=((car.a+Math.PI*3)%(Math.PI*2))-Math.PI;
+ car.drift=input.b&&Math.abs(car.v)>150&&(input.l||input.r)?1:car.drift*.9;
+ const b=band(ty);const wind=b.wind;const WP=.45;
+ const vx=Math.cos(car.a)*car.v,vy=Math.sin(car.a)*car.v;
+ const R=12;const hit=(x,y)=>{for(const [ox,oy] of [[R,0],[-R,0],[0,R],[0,-R],[R*.7,R*.7],[-R*.7,R*.7],[R*.7,-R*.7],[-R*.7,-R*.7]])if(solid(g(Math.floor((x+ox)/T),Math.floor((y+oy)/T))))return true;return false};
+ // if the truck ever ends up wedged in a building/tree, ease it back onto the nearest road
+ if(hit(car.x,car.y)){const p=snap(tx,ty);const k=Math.min(1,6*dt);car.x+=(p.x-car.x)*k;car.y+=(p.y-car.y)*k}
+ // wind nudges the truck but can never pin it to a wall; hitting a wall slides instead of bouncing backward
+ const mx=(vx+wind[0]*WP)*dt,my=(vy+wind[1]*WP)*dt;
+ if(!hit(car.x+mx,car.y))car.x+=mx;else if(!hit(car.x+vx*dt,car.y))car.x+=vx*dt;else{if(Math.abs(vx)>150){sfx("bump");shake=6}car.v*=1-.7*Math.abs(Math.cos(car.a))}
+ if(!hit(car.x,car.y+my))car.y+=my;else if(!hit(car.x,car.y+vy*dt))car.y+=vy*dt;else{if(Math.abs(vy)>150&&shake<1){sfx("bump");shake=6}car.v*=1-.7*Math.abs(Math.sin(car.a))}
+ if(car.drift>.5&&Math.random()<.6){skids.push({x:car.x-Math.cos(car.a)*14,y:car.y-Math.sin(car.a)*14,a:car.a,life:240});if(Math.random()<.05)sfx("skid")}
+ if(skids.length>400)skids.splice(0,skids.length-400);
+ engineSound(true,car.v);
+ // band change
+ if(curBand!==b){if(curBand)toast(`🌬️ Entering the <b>${b.name}</b> (${b.lat})<br><span style="font-weight:normal">${b.desc}</span>`,3600);curBand=b;$("#hband").textContent=b.name;$("#hwd").textContent=b.desc}
+ // NPCs
+ for(const n of npcs){const ahead=Math.hypot(car.x-(n.x+n.dx*50),car.y-(n.y+n.dy*50))<45;if(!ahead){n.x+=n.dx*n.sp*dt;n.y+=n.dy*n.sp*dt}
+  if(n.dx&&(n.x<3*T||n.x>102*T)){n.dx*=-1;const r=Math.floor(n.y/T);n.y=(HROADS.includes(r)?r+1:r-1)*T+20}
+  if(n.dy&&(n.y<4*T||n.y>69*T)){n.dy*=-1;const c=Math.floor(n.x/T);n.x=(VROADS.includes(c)?c+1:c-1)*T+20}
+  const dd=Math.hypot(car.x-n.x,car.y-n.y);if(dd<32){const ux=(car.x-n.x)/(dd||1),uy=(car.y-n.y)/(dd||1);car.x+=ux*(32-dd);car.y+=uy*(32-dd);if(Math.abs(car.v)>80){sfx("bump");shake=7;sfx("horn")}car.v*=.3}}
+ // rains drift east
+ for(const r of rains){r.x+=55*dt;if(r.x>106*T){r.x=-3*T;r.y=(8+Math.random()*55)*T}}
+ // wind particles
+ while(particles.length<70)particles.push({x:car.x+(Math.random()-.5)*VW*1.2,y:car.y+(Math.random()-.5)*VH*1.2,l:Math.random()*2});
+ for(const p of particles){const w=band(Math.floor(p.y/T)).wind;p.x+=w[0]*4*dt;p.y+=w[1]*4*dt;p.l-=dt;if(p.l<0||Math.abs(p.x-car.x)>VW||Math.abs(p.y-car.y)>VH){p.x=car.x+(Math.random()-.5)*VW*1.2;p.y=car.y+(Math.random()-.5)*VH*1.2;p.l=1+Math.random()*2}}
+ missionStep(dt);
+}
+
+/* ============ RENDER ============ */
+function draw(t){
+ ctx.save();ctx.fillStyle="#0a0c18";ctx.fillRect(0,0,VW,VH);
+ let cx=car.x+Math.cos(car.a)*car.v*.35-VW/2,cy=car.y+Math.sin(car.a)*car.v*.25-VH/2;
+ cx=Math.max(0,Math.min(MW*T-VW,cx));cy=Math.max(0,Math.min(MH*T-VH,cy));
+ if(shake>0){cx+=(Math.random()-.5)*shake;cy+=(Math.random()-.5)*shake;shake*=.88;if(shake<.4)shake=0}
+ ctx.translate(-Math.round(cx),-Math.round(cy));
+ const x0=Math.max(0,Math.floor(cx/T)),x1=Math.min(MW-1,Math.floor((cx+VW)/T)),y0=Math.max(0,Math.floor(cy/T)),y1=Math.min(MH-1,Math.floor((cy+VH)/T));
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)drawTile(x,y,t);
+ // road markings
+ ctx.strokeStyle="rgba(255,214,0,.8)";ctx.lineWidth=3;ctx.setLineDash([18,14]);ctx.beginPath();
+ for(const r of HROADS){if((r+1)*T<cy-T||r*T>cy+VH+T)continue;ctx.moveTo(Math.max(2*T,cx),(r+1)*T);ctx.lineTo(Math.min(103*T,cx+VW),(r+1)*T)}
+ for(const c of VROADS){if((c+1)*T<cx-T||c*T>cx+VW+T)continue;ctx.moveTo((c+1)*T,Math.max(3*T,cy));ctx.lineTo((c+1)*T,Math.min(70*T,cy+VH))}
+ ctx.stroke();ctx.setLineDash([]);
+ // skids
+ ctx.fillStyle="rgba(20,20,20,.35)";for(const s of skids){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.fillRect(-4,-10,8,4);ctx.fillRect(-4,6,8,4);ctx.restore()}
+ // town labels
+ ctx.font="bold 26px Impact, Arial Black";ctx.textAlign="center";
+ for(const k in PLACES){if(k==="hq")continue;const p=PLACES[k];ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillText(p.name.toUpperCase(),p.x*T+T+2,(p.y-3)*T+2);ctx.fillStyle="rgba(255,255,255,.9)";ctx.fillText(p.name.toUpperCase(),p.x*T+T,(p.y-3)*T)}
+ // HQ
+ const hq=PLACES.hq;ctx.font="bold 16px Arial";const hw=ctx.measureText("⭐ WEATHER CENTER HQ").width+16;ctx.fillStyle="#5b21b6";ctx.fillRect((hq.x+1)*T-hw/2,(hq.y+1)*T+44,hw,24);ctx.fillStyle="#ffd23f";ctx.fillText("⭐ WEATHER CENTER HQ",(hq.x+1)*T,(hq.y+1)*T+62);
+ // targets
+ if(M)for(const tg of M.targets)drawTarget(tg,t);
+ // rains
+ for(const r of rains){const gr=ctx.createRadialGradient(r.x,r.y,10,r.x,r.y,r.r);gr.addColorStop(0,"rgba(40,50,80,.55)");gr.addColorStop(1,"rgba(40,50,80,0)");ctx.fillStyle=gr;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(170,200,255,.6)";ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<40;i++){const a=hash(i,Math.floor(t/60))*6.28,d=hash(i*3,7)*r.r,yy=(t*.6+i*37)%40;ctx.moveTo(r.x+Math.cos(a)*d,r.y+Math.sin(a)*d+yy-20);ctx.lineTo(r.x+Math.cos(a)*d-4,r.y+Math.sin(a)*d+yy-8)}ctx.stroke()}
+ // npcs
+ for(const n of npcs){if(Math.abs(n.x-car.x)>VW||Math.abs(n.y-car.y)>VH)continue;drawCar(n.x,n.y,Math.atan2(n.dy,n.dx),n.c,false)}
+ drawCar(car.x,car.y,car.a,S.color,true);
+ // drone
+ if(M&&M.drone)drawDrone(M.drone,t);
+ // wind particles
+ ctx.strokeStyle="rgba(255,255,255,.45)";ctx.lineWidth=2;ctx.beginPath();for(const p of particles){const w=band(Math.floor(p.y/T)).wind;if(!w[0]&&!w[1])continue;const l=Math.hypot(w[0],w[1]);ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-w[0]/l*26,p.y-w[1]/l*26)}ctx.stroke();
+ ctx.restore();
+ // edge arrow to target
+ if(M){let tgt=null;if(M.drone)tgt=M.drone;else{const act=M.targets.filter(x=>!x.got&&!x.off);if(M.def.type==="ring")tgt=M.targets[M.ri];else{let best=1e9;for(const a of act){const d=Math.hypot(a.x-car.x,a.y-car.y);if(d<best){best=d;tgt=a}}}}
+  if(tgt){const sx=tgt.x-cx,sy=tgt.y-cy;if(sx<0||sy<0||sx>VW||sy>VH){const ang=Math.atan2(tgt.y-car.y,tgt.x-car.x);const ex=VW/2+Math.cos(ang)*(VW/2-50),ey=VH/2+Math.sin(ang)*(VH/2-50);ctx.save();ctx.translate(Math.max(40,Math.min(VW-40,ex)),Math.max(40,Math.min(VH-40,ey)));ctx.rotate(ang);ctx.fillStyle="#ffd23f";ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(26,0);ctx.lineTo(-14,-18);ctx.lineTo(-6,0);ctx.lineTo(-14,18);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}}
+ // speed lines when boosting
+ if(car.boost){ctx.strokeStyle="rgba(200,160,255,.5)";ctx.lineWidth=3;for(let i=0;i<14;i++){const y=hash(i,Math.floor(t/50))*VH;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(120+hash(i,3)*200,y);ctx.stroke()}}
+ drawMini();
+}
+function drawTile(x,y,t){
+ const px=x*T,py=y*T,tt=g(x,y),b=band(y);
+ if(tt===3){ctx.fillStyle="#1f6fb5";ctx.fillRect(px,py,T,T);ctx.strokeStyle="rgba(255,255,255,.2)";ctx.lineWidth=2;const o=Math.sin(t/500+x+y)*4;ctx.beginPath();ctx.moveTo(px+6,py+16+o);ctx.quadraticCurveTo(px+14,py+10+o,px+22,py+16+o);ctx.stroke();return}
+ ctx.fillStyle=b.ground[(x+y)&1];ctx.fillRect(px,py,T,T);
+ if(tt===0||tt===4){ctx.fillStyle=b.speck;for(let i=0;i<3;i++)ctx.fillRect(px+hash(x*3+i,y)*36,py+hash(y*5+i,x)*36,3,3)}
+ if(tt===1){ctx.fillStyle="#3b3e47";ctx.fillRect(px,py,T,T);ctx.fillStyle="rgba(255,255,255,.04)";ctx.fillRect(px,py,T,2);return}
+ if(tt===5){ctx.fillStyle="#3a2a5e";ctx.fillRect(px,py,T,T);ctx.fillStyle="rgba(200,160,255,.55)";const o=(t/6+x*T)%40;ctx.beginPath();ctx.moveTo(px+((o)%40),py+12);ctx.lineTo(px+((o)%40)+12,py+20);ctx.lineTo(px+((o)%40),py+28);ctx.fill();return}
+ if(tt===6){ctx.fillStyle="#a7a9b4";ctx.fillRect(px,py,T,T);ctx.strokeStyle="rgba(0,0,0,.12)";ctx.strokeRect(px+.5,py+.5,T-1,T-1);return}
+ if(tt===7){ctx.fillStyle="#c9b48a";ctx.fillRect(px,py,T,T);return}
+ if(tt===2){const h=hash(x,y);const cols=b.name.startsWith("Polar")?["#7d93a8","#a3b4c4","#5f7183"]:b.name.startsWith("Horse")?["#c98d5a","#d9a876","#b07344"]:b.name.startsWith("Trade")||b.name.startsWith("Dol")?["#f2c14e","#e07a5f","#81b29a","#f4f1de"]:["#e76f51","#457b9d","#8d99ae","#f4a261","#6d597a","#2a9d8f"];
+  const c=cols[Math.floor(h*cols.length)];ctx.fillStyle=shade(c,-50);ctx.fillRect(px+2,py+2,T-2,T-2);ctx.fillStyle=c;ctx.fillRect(px,py,T-6,T-6);ctx.fillStyle="rgba(255,255,255,.18)";ctx.fillRect(px+4,py+4,T-14,4);
+  if(h>.6){ctx.fillStyle="rgba(0,0,0,.18)";ctx.fillRect(px+8,py+12,8,8);ctx.fillRect(px+20,py+12,8,8)}return}
+ if(tt===4){const pol=b.name.startsWith("Polar"),des=b.name.startsWith("Horse"),tr=b.name.startsWith("Trade")||b.name.startsWith("Dol");
+  if(des){ctx.fillStyle="#3f8f4a";ctx.fillRect(px+16,py+6,8,30);ctx.fillRect(px+8,py+14,8,5);ctx.fillRect(px+8,py+10,5,9);ctx.fillRect(px+24,py+18,8,5);ctx.fillRect(px+27,py+12,5,10)}
+  else if(pol){ctx.fillStyle="#2f5d3a";ctx.beginPath();ctx.moveTo(px+20,py+2);ctx.lineTo(px+34,py+32);ctx.lineTo(px+6,py+32);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(px+20,py+2);ctx.lineTo(px+26,py+14);ctx.lineTo(px+14,py+14);ctx.fill()}
+  else if(tr){ctx.fillStyle="#7a5a2e";ctx.fillRect(px+18,py+16,5,20);ctx.fillStyle="#2f9e4f";for(const [a,bb] of [[-12,-4],[12,-4],[-8,-12],[8,-12],[0,-14]]){ctx.beginPath();ctx.ellipse(px+20+a/1.5,py+16+bb/2,10,4,Math.atan2(bb,a),0,7);ctx.fill()}}
+  else{ctx.fillStyle="rgba(0,0,0,.2)";ctx.beginPath();ctx.arc(px+22,py+24,14,0,7);ctx.fill();ctx.fillStyle="#2f7d3a";ctx.beginPath();ctx.arc(px+20,py+20,15,0,7);ctx.fill();ctx.fillStyle="#3f9a4a";ctx.beginPath();ctx.arc(px+16,py+16,7,0,7);ctx.fill()}}
+}
+function drawCar(x,y,a,c,me){
+ ctx.save();ctx.translate(x,y);ctx.rotate(a);
+ ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillRect(-20,-10,44,24);
+ ctx.fillStyle=shade(c,-40);ctx.fillRect(-22,-12,44,24);ctx.fillStyle=c;ctx.fillRect(-20,-11,40,22);
+ ctx.fillStyle="#1a2433";ctx.fillRect(2,-9,10,18);ctx.fillStyle="#2b3a52";ctx.fillRect(-14,-9,8,18);
+ ctx.fillStyle="#111";ctx.fillRect(-18,-14,9,4);ctx.fillRect(9,-14,9,4);ctx.fillRect(-18,10,9,4);ctx.fillRect(9,10,9,4);
+ ctx.fillStyle="#fff7b0";ctx.fillRect(19,-9,3,5);ctx.fillRect(19,4,3,5);
+ if(me){ctx.fillStyle="#fff";ctx.fillRect(-6,-3,6,6);ctx.fillStyle="#00e0ff";ctx.fillRect(-4,-11,3,22);
+  ctx.save();ctx.rotate(-a);ctx.restore();
+  if(car.boost){ctx.fillStyle="rgba(255,120,255,.8)";ctx.beginPath();ctx.moveTo(-22,-6);ctx.lineTo(-38-Math.random()*10,0);ctx.lineTo(-22,6);ctx.fill()}}
+ ctx.restore();
+ if(me){ctx.save();ctx.translate(x,y);const s=(performance.now()/150)%2;ctx.strokeStyle="rgba(0,224,255,.5)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,30+s*3,0,7);ctx.stroke();ctx.restore()}
+}
+function drawDrone(d,t){ctx.save();ctx.translate(d.x,d.y);ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(10,24,26,8,0,0,7);ctx.fill();
+ const h=Math.sin(t/120)*4;ctx.translate(0,h);ctx.fillStyle=M.def.path?"#ff3b5c":"#ff4fd8";ctx.beginPath();ctx.arc(0,0,16,0,7);ctx.fill();ctx.fillStyle="#111";ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();
+ ctx.strokeStyle="#ddd";ctx.lineWidth=3;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(a*24,b*18);ctx.stroke();ctx.fillStyle="rgba(255,255,255,.5)";ctx.beginPath();ctx.ellipse(a*24,b*18,12,3,t/40,0,7);ctx.fill()}
+ if(M.def.path){ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<3;i++)ctx.arc(0,0,40+i*16+(t/30%16),t/300+i,t/300+i+2);ctx.stroke()}
+ ctx.font="bold 14px Arial";ctx.textAlign="center";ctx.fillStyle="#fff";ctx.fillText(M.def.path?"HURRICANE DRONE":"SQUALL DRONE",0,-30);ctx.restore()}
+function drawTarget(tg,t){
+ if(tg.got&&tg.kind!=="order")return;const pulse=Math.sin(t/200)*4;
+ if(tg.kind==="ring"){const i=M.targets.indexOf(tg);if(i<M.ri)return;const act=i===M.ri;ctx.strokeStyle=act?"#ffd23f":"rgba(255,210,63,.35)";ctx.lineWidth=act?8:4;ctx.beginPath();ctx.ellipse(tg.x,tg.y,30,62+pulse,0,0,7);ctx.stroke();if(act){ctx.fillStyle="#ffd23f";ctx.font="bold 18px Impact";ctx.textAlign="center";ctx.fillText("CHECKPOINT "+(i+1),tg.x,tg.y-74)}return}
+ const col=tg.off?"#666":tg.kind==="pod"?"#00e0ff":tg.kind==="dest"?"#ffd23f":tg.kind==="order"?(tg.got?"#2fe08a":"#ff3b5c"):"#ff9f1c";
+ ctx.fillStyle=col+"44";ctx.beginPath();ctx.arc(tg.x,tg.y,40+pulse,0,7);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();ctx.arc(tg.x,tg.y,40+pulse,0,7);ctx.stroke();
+ ctx.save();ctx.translate(tg.x,tg.y-60-pulse);
+ if(tg.kind==="pod"){ctx.fillStyle="#00e0ff";ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(14,0);ctx.lineTo(0,16);ctx.lineTo(-14,0);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.fillText("DATA",0,32)}
+ else{ctx.font="bold 18px Impact, Arial Black";const w=ctx.measureText(tg.label).width+20;ctx.fillStyle="rgba(5,6,14,.85)";ctx.fillRect(-w/2,-16,w,30);ctx.fillStyle=col;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText((tg.kind==="order"?(tg.got?"✅ ":"🚨 "):tg.kind==="choice"?"❓ ":"⭐ ")+tg.label,0,0)}
+ ctx.restore();
+}
+function drawMap(c,W,H,big,stat){
+ const sx=W/(MW*T),sy=H/(MH*T);
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=g(x,y),b=band(y);c.fillStyle=t===3?"#1f6fb5":t===1?"#555":t===5?"#7c3aed":t===2?"#8a8fa3":t===6?"#9a9cab":b.ground[0];c.fillRect(x*T*sx,y*T*sy,T*sx+.6,T*sy+.6)}
+ if(big){c.font="bold 13px Arial";c.textAlign="left";for(const b of BANDS){c.fillStyle="rgba(0,0,0,.55)";c.fillRect(4,b.y0*T*sy+2,c.measureText(b.name+" "+b.lat).width+10,18);c.fillStyle="#fff";c.fillText(b.name+" "+b.lat,9,b.y0*T*sy+15)}
+  c.textAlign="center";c.font="bold 12px Arial";for(const k in PLACES){if(k==="hq")continue;const p=PLACES[k];c.fillStyle="#000";c.fillText(p.name,p.x*T*sx+1,(p.y-1.5)*T*sy+1);c.fillStyle="#fff";c.fillText(p.name,p.x*T*sx,(p.y-1.5)*T*sy)}}
+ if(M){for(const tg of M.targets){if(tg.got&&tg.kind!=="order")continue;c.fillStyle=tg.off?"#666":tg.kind==="pod"?"#00e0ff":tg.kind==="order"?(tg.got?"#2fe08a":"#ff3b5c"):"#ffd23f";c.beginPath();c.arc(tg.x*sx,tg.y*sy,big?7:3.5,0,7);c.fill();if(big&&tg.label&&tg.kind!=="pod"){c.fillStyle="#fff";c.font="bold 12px Arial";c.fillText(tg.label,tg.x*sx,tg.y*sy-10)}}
+  if(M.drone){c.fillStyle="#ff4fd8";c.beginPath();c.arc(M.drone.x*sx,M.drone.y*sy,big?8:4,0,7);c.fill()}}
+ if(stat)return;
+ for(const r of rains){c.fillStyle="rgba(40,50,80,.45)";c.beginPath();c.arc(r.x*sx,r.y*sy,r.r*sx,0,7);c.fill()}
+ c.save();c.translate(car.x*sx,car.y*sy);c.rotate(car.a);c.fillStyle="#fff";c.strokeStyle="#000";c.lineWidth=1.5;c.beginPath();c.moveTo(big?12:7,0);c.lineTo(big?-8:-5,big?-7:-4);c.lineTo(big?-8:-5,big?7:4);c.closePath();c.fill();c.stroke();c.restore();
+}
+let miniBg=null;
+function drawMini(){if(!miniBg){miniBg=document.createElement("canvas");miniBg.width=220;miniBg.height=144;const sm=M;M=null;drawMap(miniBg.getContext("2d"),220,144,false,true);M=sm}
+ mctx.clearRect(0,0,220,144);
+ // draw only static parts from cache, then dynamic
+ mctx.drawImage(miniBg,0,0);const sx=220/(MW*T),sy=144/(MH*T);
+ if(M){for(const tg of M.targets){if((tg.got&&tg.kind!=="order")||tg.off)continue;if(M.def.type==="ring"&&M.targets.indexOf(tg)!==M.ri)continue;mctx.fillStyle=tg.kind==="pod"?"#00e0ff":tg.kind==="order"?(tg.got?"#2fe08a":"#ff3b5c"):"#ffd23f";mctx.beginPath();mctx.arc(tg.x*sx,tg.y*sy,3.5,0,7);mctx.fill()}if(M.drone){mctx.fillStyle="#ff4fd8";mctx.beginPath();mctx.arc(M.drone.x*sx,M.drone.y*sy,4,0,7);mctx.fill()}}
+ for(const r of rains){mctx.fillStyle="rgba(120,140,200,.5)";mctx.beginPath();mctx.arc(r.x*sx,r.y*sy,r.r*sx,0,7);mctx.fill()}
+ mctx.save();mctx.translate(car.x*sx,car.y*sy);mctx.rotate(car.a);mctx.fillStyle="#fff";mctx.beginPath();mctx.moveTo(7,0);mctx.lineTo(-5,-4);mctx.lineTo(-5,4);mctx.fill();mctx.restore();
+}
+
+/* ============ LOOP ============ */
+function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;const lost=mode==="drive"&&!paused&&!document.hasFocus();$("#focusov").style.display=lost?"flex":"none";if(lost){for(const k in input)input[k]=0}if(!paused&&mode==="drive"&&!lost){update(dt);hud()}draw(now);requestAnimationFrame(loop)}
+
+/* ============ TITLE / CERT ============ */
+function title(){
+ mode="title";const sv=loadSave();
+ modal(`<div class="center"><div class="logo">JET STREAM CITY</div><div class="logo2" style="margin-top:8px">OPEN-WORLD WEATHER MISSIONS</div>
+ <div style="margin:10px 0"><span style="background:#ffd23f;color:#000;font-weight:900;padding:4px 12px;border-radius:4px;font-size:13px">TEKS 8.10B · GLOBAL WINDS · JET STREAM · WEATHER MAPS</span></div>
+ <p style="max-width:620px;margin:8px auto;font-size:16px;color:#dfe6ff">Drive the <b>Wind Runner</b> anywhere in an open world built like Earth’s wind belts. Complete <b>15 missions across 5 levels</b> — deliveries, data hunts, jet stream races, drone chases, and weather-map predictions. Each level gets harder!</p>
+ <div style="margin:12px 0"><input type="text" id="nm" maxlength="24" placeholder="Type your first & last name" value="${sv?esc(sv.name):""}"></div>
+ <div class="row" style="justify-content:center;margin-bottom:10px">${COLORS.map(c=>`<button class="sw ${S.color===c?"on":""}" data-c="${c}" style="background:${c}" aria-label="truck color"></button>`).join("")}</div>
+ <div class="row" style="justify-content:center"><button class="btn gold" id="nb">▶ New Game</button>${sv&&!sv.done?`<button class="btn" id="cb">⏩ Continue (Level ${sv.level+1}, Mission ${sv.mission+1})</button>`:""}</div>
+ <p style="font-size:13px;color:var(--muted);margin-top:12px">🎮 Arrow keys / WASD drive · SPACE handbrake · M map · P pause · Touch buttons on tablets</p></div>`,()=>{
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{S.color=b.dataset.c;document.querySelectorAll("[data-c]").forEach(x=>x.classList.toggle("on",x===b));sfx("tap")});
+  const go=cont=>{const n=$("#nm").value.trim();if(!n){$("#nm").focus();$("#nm").style.borderColor="#ff3b5c";return}const col=S.color;
+   if(cont&&sv){S=Object.assign(fresh(),sv);S.name=n;S.start=Date.now();if(sv.car){car.x=sv.car.x;car.y=sv.car.y;car.a=sv.car.a}}else{S=fresh();S.name=n;S.color=col;car.x=12*T+20;car.y=28*T+20;car.a=0}
+   S.color=col;car.v=0;last=performance.now();startLevel()};
+  $("#nb").onclick=()=>go(false);if(sv&&!sv.done)$("#cb").onclick=()=>go(true);
+  $("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")go(false)});
+ });
+}
+function certificate(){
+ mode="cert";const acc=S.att?Math.round(S.correct/S.att*100):0,secs=elapsed(),now=new Date(),miss=[...new Set(S.missed)];
+ const rank=acc>=90?"🌪️ Master Storm Commander":acc>=75?"⛈️ Senior Wind Runner":acc>=60?"🌬️ Wind Runner":"🌤️ Rookie Runner";
+ try{localStorage.removeItem(SAVE)}catch(e){}
+ modal(`<div class="cert"><div style="letter-spacing:3px;font-weight:bold;font-size:13px">JET STREAM CITY · TEKS 8.10B · GLOBAL WINDS &amp; WEATHER MAPS</div><h1>Forecast Network Restored!</h1>
+ <div>Awarded to</div><div class="nm">${esc(S.name)}</div><div style="font-size:20px;font-weight:bold">${rank}</div>
+ <div class="datechip">📅 Completed ${now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})} at ${now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}</div>
+ <table><tr><td>Missions completed</td><td><b>${S.completed} / 15</b></td></tr><tr><td>Levels cleared</td><td><b>5 / 5</b></td></tr><tr><td>Questions & predictions correct</td><td><b>${S.correct} / ${S.att} (${acc}%)</b></td></tr><tr><td>Data points</td><td><b>${S.points}</b></td></tr><tr><td>Time played</td><td><b>${Math.floor(secs/60)} min ${secs%60} sec</b></td></tr></table>
+ ${miss.length?`<details style="text-align:left"><summary><b>Questions to review (${miss.length})</b></summary><ul style="font-size:13px">${miss.map(m=>`<li>${esc(m)}…</li>`).join("")}</ul></details>`:"<p><b>Perfect run — no missed questions!</b></p>"}
+ <p style="font-size:14px;margin:6px 0 0">📸 <b>Take a screenshot of this certificate and upload it to Google Classroom.</b> Make sure your name and the date are showing!</p></div>
+ <div class="center noprint" style="margin-top:10px"><button class="btn" id="again">Play again</button></div>`,()=>{$("#again").onclick=()=>location.reload()});
+}
+buildWorld();spawnNPCs(14);requestAnimationFrame(t=>{last=t;loop(t)});title();
+</script>
+</body>
+</html>
